@@ -14,9 +14,10 @@ if (!cached) {
   cached = global.mongoose = { conn: null, promise: null };
 }
 
-async function dbConnect() {
+async function connectDB() {
   console.log(MONGODB_URI);
   if (cached.conn) {
+    console.log("Already Connected");
     return cached.conn;
   }
   if (!cached.promise) {
@@ -34,8 +35,7 @@ async function dbConnect() {
     cached.promise = null;
     throw e;
   }
-
   return cached.conn;
 }
 
-export default dbConnect;
+export default connectDB;
