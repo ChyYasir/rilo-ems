@@ -98,7 +98,7 @@ features/[feature-name]/
    - Use the shadcn/ui CLI to generate new components:
 
 ```bash
-npx shadcn-ui@latest add [component-name]
+npx shadcn@latest add [component-name]
 ```
 
 3. API Development:
