@@ -1,36 +1,159 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Employee Management System
+
+A modern employee management system built with Next.js 14, featuring role-based access control, attendance tracking, leave management, and payroll processing.
+
+## Tech Stack
+
+- Next.js 14 (App Router)
+- TypeScript
+- MongoDB
+- Tailwind CSS
+- Shadcn UI
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+- Node.js (v18 or higher)
+- npm or yarn
+- MongoDB (local instance or MongoDB Atlas account)
 
 ## Getting Started
 
-First, run the development server:
+1. Clone the repository:
+
+```bash
+git clone https://github.com/ChyYasir/EmployeeMS.git
+cd EmployeeMS
+```
+
+2. Install dependencies:
+
+```bash
+npm install
+# or
+yarn install
+```
+
+3. Set up environment variables:
+   Create a `.env` file in the root directory with the following variables:
+
+```bash
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret_key
+```
+
+4. Run the development server:
 
 ```bash
 npm run dev
 # or
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The project follows a feature-based folder structure for better organization and scalability:
 
-## Learn More
+```
+src/
+├── app/                    # Next.js app directory
+│   ├── (auth)/            # Authentication routes
+│   ├── (dashboard)/       # Dashboard routes
+│   └── api/               # API routes
+├── components/            # Shared components
+│   ├── ui/               # UI components
+│   └── dashboard/        # Dashboard-specific components
+├── features/             # Feature modules
+│   ├── auth/            # Authentication feature
+│   │   ├── components/  # Feature-specific components
+│   │   ├── server/     # Server-side code
+│   │   └── services/   # Feature services
+│   └── [feature-name]/  # Other features follow same structure
+├── lib/                 # Shared utilities
+├── types/              # TypeScript types
+└── middleware/         # Middleware functions
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Feature Development Guide
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Creating a New Feature:
+   - Create a new directory under `src/features/`
+   - Follow this structure:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+features/[feature-name]/
+├── components/          # React components
+├── server/             # Server-side code
+│   ├── actions/        # Server actions
+│   └── db/            # Database models
+└── types/            # Feature-specific types
+```
 
-## Deploy on Vercel
+2. Component Development:
+   - Place shared UI components in `src/components/ui/`
+   - Feature-specific components go in `features/[feature-name]/components/`
+   - Use the shadcn/ui CLI to generate new components:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npx shadcn-ui@latest add [component-name]
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. API Development:
+
+   - Create route handlers in `src/app/api/`
+   - Use server actions in `features/[feature-name]/server/actions/`
+   - Follow the API response format using `ApiResponse` class
+
+4. Database Models:
+
+   - Place models in `features/[feature-name]/server/db/models/`
+   - Use mongoose schemas with TypeScript interfaces
+
+5. Authentication:
+
+   - Protected routes are handled by middleware
+   - Use JWT for authentication
+   - Store tokens in both cookies and localStorage for security
+
+6. Styling:
+   - Use Tailwind CSS for styling
+   - Follow the design system defined in `tailwind.config.ts`
+   - Use CSS variables for theming
+
+## Best Practices
+
+1. Type Safety:
+
+   - Use TypeScript interfaces and types
+   - Define types in feature-specific `types` directory
+   - Use shared types from `src/types/`
+
+2. Code Organization:
+
+   - Keep features isolated and self-contained
+   - Share common utilities through `src/lib/`
+   - Use barrel exports (index.ts) for cleaner imports
+
+3. Error Handling:
+
+   - Use the `ApiError` class for consistent error responses
+   - Implement proper error boundaries
+   - Use the toast system for user notifications
+
+4. State Management:
+   - Use React hooks for local state
+   - Implement context where needed
+   - Keep state close to where it's used
+
+## Contributing
+
+1. Create a new branch for your feature
+2. Follow the feature development guide
+3. Submit a pull request with a clear description
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details
