@@ -5,7 +5,7 @@ export default function PaymentInfo() {
     <>
       <div className="flex items-center justify-between w-full p-4 bg-white border-b border-gray-200">
         {/* Personal Information */}
-        <div className="text-md font-semibold">Payment Information</div>
+        <div className="text-lg font-semibold">Payment Information</div>
 
         {/* Edit with Icon */}
         <Button className="bg-primary text-white flex items-center space-x-2">
