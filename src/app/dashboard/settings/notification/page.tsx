@@ -1,7 +1,9 @@
+import NotificationCard from "@/features/settings/components/Notification";
+
 export default function Notification() {
   return (
     <>
-      <h1>Hello Notification</h1>
+      <NotificationCard />
     </>
   );
 }
