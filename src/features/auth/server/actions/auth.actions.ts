@@ -1,93 +1,82 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import User, {
-  generatePassword,
-} from "@/features/auth/server/db/models/user.model";
+import { generatePassword } from "@/models/user.model";
+import User from "@/models/user.model";
 import { ApiError } from "@/lib/exceptions/api-error";
-import { IUser, UserRole, EmployeeStatus } from "@/types/user";
+import { ApiResponse } from "@/lib/api/api-response";
+import { RegisterEmployeeData } from "@/types/user";
+import { LoginResponse, RegisterResponse } from "@/features/auth/types";
 import connectDB from "@/lib/db";
-
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
-
-interface RegisterEmployeeData {
-  name: string;
-  email: string;
-  phone?: string;
-  department?: string;
-  jobTitle?: string;
-  joiningDate?: Date;
-  salary?: number;
-  employeeStatus?: EmployeeStatus;
-  reportingManagerId?: string;
-}
+import { getServerSession } from "next-auth";
+import { authConfig } from "@/features/auth/config/auth.config";
 
 export async function registerEmployee(
-  userData: RegisterEmployeeData,
-  hrToken: string
-) {
-  await connectDB();
-
+  userData: RegisterEmployeeData
+): Promise<ApiResponse<RegisterResponse>> {
   try {
-    const decoded = jwt.verify(hrToken, JWT_SECRET) as { role: UserRole };
-    if (decoded.role !== "hr") {
-      throw ApiError.unauthorized("Only HR can register employees");
+    await connectDB();
+
+    const session = await getServerSession(authConfig);
+    if (!session || session.user.role !== "hr") {
+      throw new ApiError(401, "Unauthorized");
     }
+
+    const existingUser = await User.findOne({ email: userData.email });
+    if (existingUser) {
+      throw new ApiError(400, "Email already exists");
+    }
+
+    const password = generatePassword();
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await User.create({
+      ...userData,
+      password: hashedPassword,
+      role: "employee",
+    });
+
+    return ApiResponse.success(
+      {
+        user: { ...user.toJSON(), password: undefined },
+        credentials: {
+          employeeId: user.employeeId,
+          password,
+        },
+      },
+      "Employee registered successfully"
+    );
   } catch (error) {
-    console.error(error);
-    throw ApiError.unauthorized("Invalid or expired token");
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(500, "Failed to register employee");
   }
-
-  const existingUser = await User.findOne({ email: userData.email });
-  if (existingUser) {
-    throw ApiError.badRequest("Email already exists");
-  }
-
-  const password = generatePassword();
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  const user = await User.create({
-    ...userData,
-    password: hashedPassword,
-    role: "employee",
-  });
-
-  return {
-    user: { ...user.toJSON(), password: undefined },
-    credentials: {
-      employeeId: user.employeeId,
-      password,
-    },
-  };
 }
 
-export async function login(email: string, password: string) {
-  await connectDB();
+export async function login(
+  email: string,
+  password: string
+): Promise<LoginResponse> {
+  try {
+    await connectDB();
 
-  const user = await User.findOne({ email });
-  if (!user) {
-    throw ApiError.unauthorized("Invalid credentials");
-  }
+    const user = await User.findOne({ email });
+    if (!user) {
+      throw new ApiError(401, "Invalid credentials");
+    }
 
-  const isValid = await bcrypt.compare(password, user.password);
-  if (!isValid) {
-    throw ApiError.unauthorized("Invalid credentials");
-  }
+    const isValid = await bcrypt.compare(password, user.password);
+    if (!isValid) {
+      throw new ApiError(401, "Invalid credentials");
+    }
 
-  return generateToken(user);
-}
-
-function generateToken(user: IUser) {
-  const token = jwt.sign(
-    {
-      id: user._id,
+    return {
+      id: user._id.toString(),
       email: user.email,
-      role: user.role,
       name: user.name,
-    },
-    JWT_SECRET,
-    { expiresIn: "1d" }
-  );
-  return { token, user: { ...user.toJSON(), password: undefined } };
+      role: user.role,
+    };
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(500, "Login failed");
+  }
 }

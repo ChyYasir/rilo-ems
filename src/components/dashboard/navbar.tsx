@@ -8,16 +8,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Settings, ChevronDown, LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { signOut } from "next-auth/react";
 
 export function Navbar({ user }: { user: { name: string; image?: string } }) {
-  const router = useRouter();
-
   const handleLogout = () => {
-    document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT";
-    localStorage.removeItem("token");
-    router.push("/login");
+    signOut({ callbackUrl: "/login" });
   };
 
   return (

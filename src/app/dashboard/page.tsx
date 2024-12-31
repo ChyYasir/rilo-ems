@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useRouter } from "next/navigation";
 
 interface DashboardStats {
   totalEmployees?: number;
@@ -12,24 +12,12 @@ interface DashboardStats {
 }
 
 export default function DashboardPage() {
+  const { data: session } = useSession();
   const [stats, setStats] = useState<DashboardStats>({});
-  const [userRole, setUserRole] = useState<string>("");
-  const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/login");
-      return;
-    }
-
-    // Decode token to get user role
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    setUserRole(payload.role);
-
     // Fetch dashboard stats based on role
-    // For now, using mock data
-    if (payload.role === "hr") {
+    if (session?.user?.role === "hr") {
       setStats({
         totalEmployees: 150,
         pendingLeaves: 5,
@@ -42,14 +30,14 @@ export default function DashboardPage() {
         pendingBills: 2,
       });
     }
-  }, [router]);
+  }, [session]);
 
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold">Welcome to Dashboard</h1>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {userRole === "hr" && (
+        {session?.user?.role === "hr" && (
           <>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

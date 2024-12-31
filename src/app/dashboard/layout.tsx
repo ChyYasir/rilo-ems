@@ -1,49 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/dashboard/navbar";
 import { Sidebar } from "@/components/dashboard/sidebar";
-
-interface UserData {
-  name: string;
-  email: string;
-  role: "hr" | "employee";
-  image?: string;
-}
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [userRole, setUserRole] = useState<"hr" | "employee" | null>(null);
-  const [userData, setUserData] = useState<UserData | null>(null);
+  const { data: session, status } = useSession();
   const router = useRouter();
+  console.log({ session });
+  if (status === "loading") {
+    return null; // Or a loading spinner
+  }
+  console.log({ status });
+  if (status === "unauthenticated") {
+    router.push("/login");
+    return null;
+  }
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/login");
-      return;
-    }
-
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    setUserRole(payload.role);
-    setUserData({
-      name: payload.name,
-      email: payload.email,
-      role: payload.role,
-      image: payload.image,
-    });
-  }, [router]);
-
-  if (!userRole || !userData) return null;
+  const userData = {
+    name: session?.user?.name || "",
+    email: session?.user?.email || "",
+    role: session?.user?.role as "hr" | "employee",
+    image: session?.user?.image,
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar user={userData} />
-      <Sidebar role={userRole} />
+      <Sidebar role={userData.role} />
       <main className="pl-64 pt-16 min-h-screen">
         <div className="p-8">{children}</div>
       </main>

@@ -1,32 +1,14 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { withAuth } from "next-auth/middleware";
 
-export function middleware(request: NextRequest) {
-  const token = request.cookies.get("token")?.value;
-  const isLoginPage = request.nextUrl.pathname === "/login";
-
-  // If trying to access login page with valid token, redirect to dashboard
-  if (isLoginPage && token) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
-  // If trying to access protected route without token, redirect to login
-  if (!isLoginPage && !token) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
-  return NextResponse.next();
-}
+export default withAuth({
+  pages: {
+    signIn: "/login",
+  },
+});
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
+    "/dashboard/:path*",
     "/((?!api|_next/static|_next/image|favicon.ico).*)",
   ],
 };
