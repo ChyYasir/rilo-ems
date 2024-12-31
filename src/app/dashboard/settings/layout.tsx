@@ -43,14 +43,13 @@ export default function DashboardLayout({
   }, [router]);
 
   useEffect(() => {
-    // Update active button based on the current route
     const currentRoute = pathname.split("/").pop();
     if (currentRoute) setActiveButton(currentRoute.charAt(0).toUpperCase() + currentRoute.slice(1));
   }, [pathname]);
 
   if (!userRole || !userData) return null;
 
-  const isSettingsRoute = pathname.startsWith("/settings");
+  const isSettingsRoute = pathname.startsWith("/dashboard/settings");
 
   return (
     <div className="min-h-screen bg-background">
@@ -63,7 +62,7 @@ export default function DashboardLayout({
             <div className="text-4xl font-bold">Settings</div>
             <div className="flex space-x-4">
               {["Profile", "Company", "Security", "SMTP", "Notification"].map((btn) => (
-                <Link href={`/settings/${btn.toLowerCase()}`} key={btn}>
+                <Link href={`/dashboard/settings/${btn.toLowerCase()}`} key={btn}>
                   <Button
                     onClick={() => setActiveButton(btn)}
                     className={`${activeButton === btn ? "bg-black text-white" : "bg-white text-black"
