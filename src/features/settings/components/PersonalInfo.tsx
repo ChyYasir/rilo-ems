@@ -27,6 +27,14 @@ export default function PersonalInfo() {
         </Button>
       </div>
       <div className="border border-gray-300 rounded-lg p-4">
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-md font-semibold text-gray-600">Profile</span>
+          <img
+            className="w-16 h-16 rounded-full"
+            src="https://example.com/avatar.jpg"
+            alt="Avatar"
+          />
+        </div>
         <div className="flex justify-between">
           <span className="text-md font-semibold text-gray-600">Name</span>
           <span className="text-md text-gray-800">John Doe</span>
