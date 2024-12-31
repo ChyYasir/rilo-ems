@@ -4,9 +4,11 @@ import { NextResponse } from "next/server";
 export default withAuth(
   function middleware(req) {
     const isAuth = !!req.nextauth.token;
-    const isAuthPage = req.nextUrl.pathname.startsWith("/login");
+    const isAuthPage = req.nextUrl.pathname === "/login";
+    const isHomePage = req.nextUrl.pathname === "/";
+    const isPublicRoute = isAuthPage || isHomePage;
 
-    if (isAuthPage) {
+    if (isPublicRoute) {
       if (isAuth) {
         return NextResponse.redirect(new URL("/dashboard", req.url));
       }

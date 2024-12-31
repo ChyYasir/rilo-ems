@@ -1,8 +1,8 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { generatePassword } from "@/models/user.model";
-import User from "@/models/user.model";
+import { generatePassword } from "@/models/modelUser";
+import User from "@/models/modelUser";
 import { ApiError } from "@/lib/exceptions/api-error";
 import { ApiResponse } from "@/lib/api/api-response";
 import { RegisterEmployeeData } from "@/types/user";

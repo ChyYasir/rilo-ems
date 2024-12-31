@@ -1,5 +1,5 @@
 import CredentialsProvider from "next-auth/providers/credentials";
-import { login } from "@/features/auth/server/actions/auth.actions";
+import { login } from "@/features/auth/server/actions/actionAuth";
 import { ApiError } from "@/lib/exceptions/api-error";
 
 if (!process.env.NEXTAUTH_SECRET) {

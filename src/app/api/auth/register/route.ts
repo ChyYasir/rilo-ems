@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { registerEmployee } from "@/features/auth/server/actions/auth.actions";
+import { registerEmployee } from "@/features/auth/server/actions/actionAuth";
 import { ApiResponse } from "@/lib/api/api-response";
 import { errorHandler } from "@/middleware/error-handler";
 
