@@ -116,13 +116,13 @@ export function Sidebar({ role }: { role: "hr" | "employee" }) {
       prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title]
     );
   };
-
+  console.log({ role });
   const currentRoutes = routes[role];
 
   return (
     <div className="w-64 fixed left-0 top-16 bottom-0 border-r bg-background overflow-y-auto">
       <nav className="space-y-2 p-4">
-        {currentRoutes.map((route) => {
+        {currentRoutes?.map((route) => {
           if (route.children) {
             return (
               <Collapsible
