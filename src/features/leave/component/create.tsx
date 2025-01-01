@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectContent,
   SelectItem,
+  SelectValue,
 } from "@/components/ui/select";
 import {
   Popover,
@@ -14,37 +15,82 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { format, differenceInDays } from "date-fns"; // To format the selected date and calculate the duration
+import { format, differenceInDays } from "date-fns";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarIcon } from "lucide-react"; // Import icon
+import { CalendarIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { createLeave } from "../server/actions/createLeave";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 export const LeaveForm: React.FC = () => {
+  const router = useRouter();
+  const { data: session } = useSession();
   const [formData, setFormData] = React.useState({
     durationType: "Full Day",
+    leaveType: "Paid",
     startDate: undefined as Date | undefined,
     endDate: undefined as Date | undefined,
-    duration: "",
+    duration: 0,
     reason: "",
-    submittedTo: "Reporting Manager", // Submitted To field (can be pre-filled if needed)
-    requestedOn: new Date(), // Requested On will be current date
+    submittedTo: "Reporting Manager",
+    requestedOn: new Date(),
   });
 
   // Calculate duration in days based on the selected start and end dates
   React.useEffect(() => {
     if (formData.startDate && formData.endDate) {
       const durationInDays =
-        differenceInDays(formData.endDate, formData.startDate) + 1; // Add 1 to include the start day
+        differenceInDays(formData.endDate, formData.startDate) + 1;
       setFormData((prevData) => ({
         ...prevData,
-        duration: durationInDays.toString() + " day(s)",
+        duration: durationInDays,
       }));
     }
   }, [formData.startDate, formData.endDate]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(formData);
+
+    if (!session?.user?.id) {
+      alert("You must be logged in to create a leave request");
+      return;
+    }
+
+    if (!formData.startDate || !formData.endDate) {
+      alert("Please select both start and end dates");
+      return;
+    }
+
+    if (!formData.reason) {
+      alert("Please provide a reason for leave");
+      return;
+    }
+
+    try {
+      const result = await createLeave({
+        employeeId: session.user.id,
+        leaveType: formData.leaveType,
+        durationType: formData.durationType,
+        startDate: formData.startDate,
+        endDate: formData.endDate,
+        duration: formData.duration,
+        reason: formData.reason,
+        submittedTo: "65c0b3d52e74b85d6c8fb6d9",
+        requestMessage: formData.reason,
+      });
+
+      if (result.success) {
+        router.push("/dashboard/leave/my");
+      } else {
+        alert(result.error || "Failed to create leave request");
+      }
+    } catch (error: any) {
+      alert(
+        error.message || "An error occurred while creating the leave request"
+      );
+      console.error("Leave creation error:", error);
+    }
   };
 
   return (
@@ -71,6 +117,28 @@ export const LeaveForm: React.FC = () => {
               <SelectContent>
                 <SelectItem value="Half Day">Half Day</SelectItem>
                 <SelectItem value="Full Day">Full Day</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Leave Type */}
+          <div className="space-y-4 mb-4">
+            <label className="block text-sm font-semibold mb-2">
+              Select Leave Type
+            </label>
+            <Select
+              value={formData.leaveType}
+              onValueChange={(value) =>
+                setFormData({ ...formData, leaveType: value })
+              }
+            >
+              <SelectTrigger className="w-full">
+                {formData.leaveType}
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Paid">Paid Leave</SelectItem>
+                <SelectItem value="Sick">Sick Leave</SelectItem>
+                <SelectItem value="Unpaid">Unpaid Leave</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -198,9 +266,10 @@ export const LeaveForm: React.FC = () => {
               onClick={() =>
                 setFormData({
                   durationType: "Full Day",
+                  leaveType: "Paid",
                   startDate: undefined,
                   endDate: undefined,
-                  duration: "",
+                  duration: 0,
                   reason: "",
                   submittedTo: "Reporting Manager",
                   requestedOn: new Date(),

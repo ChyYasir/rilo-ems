@@ -11,8 +11,16 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import "../styles/history.css";
+import { useRouter } from "next/navigation";
 
 export default function LeaveHistory() {
+  const router = useRouter();
+
+  const handleViewDetails = () => {
+    router.push("./my/details");
+  };
+
   return (
     <Card className="w-full max-w-6xl mx-auto">
       <CardHeader>
@@ -91,11 +99,10 @@ export default function LeaveHistory() {
                   </td>
                   <td className="p-3 border-b">
                     <Button
-                      className={cn(
-                        "border border-black bg-black text-white font-semibold hover:bg-white hover:text-black transition-colors"
-                      )}
+                      className="view-details-btn"
+                      onClick={handleViewDetails}
                     >
-                      View Request
+                      View Details
                     </Button>
                   </td>
                 </tr>
@@ -106,10 +113,10 @@ export default function LeaveHistory() {
 
         {/* Pagination */}
         <div className="flex justify-between items-center mt-4">
-          <div>
-            <label className="mr-2">Items per page:</label>
+          <div className="flex items-center gap-2">
+            <label>Items per page:</label>
             <Select>
-              <SelectTrigger className="w-16">
+              <SelectTrigger className="items-per-page-select">
                 <SelectValue placeholder="5" />
               </SelectTrigger>
               <SelectContent>
@@ -119,22 +126,17 @@ export default function LeaveHistory() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex items-center space-x-2">
-            <Button variant="outline" className="px-3">
-              {"<"}
-            </Button>
+          <div className="flex items-center gap-1">
+            <Button className="pagination-btn">Previous</Button>
             {Array.from({ length: 4 }).map((_, index) => (
               <Button
                 key={index}
-                variant="outline"
-                className={cn("px-3", index === 3 && "bg-black text-white")}
+                className={cn("pagination-btn", index === 0 && "active")}
               >
                 {index + 1}
               </Button>
             ))}
-            <Button variant="outline" className="px-3">
-              {">"}
-            </Button>
+            <Button className="pagination-btn">Next</Button>
           </div>
         </div>
       </CardContent>

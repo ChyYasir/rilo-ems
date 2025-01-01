@@ -1,0 +1,39 @@
+/* Button styles */
+.view-details-btn {
+  background-color: transparent;
+  border: 1px solid #000;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  color: #000;
+  font-weight: 500;
+}
+
+.view-details-btn:hover {
+  background-color: #000;
+  color: #fff;
+}
+
+/* Pagination styles */
+.pagination-btn {
+  min-width: 40px;
+  border: 1px solid #e2e8f0;
+  padding: 0.5rem;
+  background-color: transparent;
+  color: #000;
+  font-weight: 500;
+}
+
+.pagination-btn:hover {
+  background-color: #f7fafc;
+}
+
+.pagination-btn.active {
+  background-color: #000;
+  color: #fff;
+  border-color: #000;
+  font-weight: 600;
+}
+
+.items-per-page-select {
+  width: 70px;
+}

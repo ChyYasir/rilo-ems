@@ -11,8 +11,12 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import "../styles/list.css";
+import { useRouter } from "next/navigation";
 
 export default function RequestList() {
+  const router = useRouter();
+
   return (
     <Card className="w-full max-w-6xl mx-auto">
       <CardHeader>
@@ -69,13 +73,12 @@ export default function RequestList() {
                   <td className="p-3 border-b">Full Day</td>
                   <td className="p-3 border-b">2 days</td>
                   <td className="p-3 border-b">
-                    <Button
-                      className={cn(
-                        "border border-black bg-black text-white font-semibold hover:bg-white hover:text-black transition-colors"
-                      )}
+                    <button
+                      className="custom-button"
+                      onClick={() => router.push("./approve/request")}
                     >
-                      View Request
-                    </Button>
+                      View Details
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -85,10 +88,10 @@ export default function RequestList() {
 
         {/* Pagination */}
         <div className="flex justify-between items-center mt-4">
-          <div>
-            <label className="mr-2">Items per page:</label>
+          <div className="flex items-center gap-2">
+            <label>Items per page:</label>
             <Select>
-              <SelectTrigger className="w-16">
+              <SelectTrigger className="items-select">
                 <SelectValue placeholder="5" />
               </SelectTrigger>
               <SelectContent>
@@ -98,22 +101,17 @@ export default function RequestList() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex items-center space-x-2">
-            <Button variant="outline" className="px-3">
-              {"<"}
-            </Button>
+          <div className="pagination-container">
+            <button className="pagination-button">Previous</button>
             {Array.from({ length: 4 }).map((_, index) => (
-              <Button
+              <button
                 key={index}
-                variant="outline"
-                className={cn("px-3", index === 0 && "bg-black text-white")}
+                className={`pagination-button ${index === 0 ? "active" : ""}`}
               >
                 {index + 1}
-              </Button>
+              </button>
             ))}
-            <Button variant="outline" className="px-3">
-              {">"}
-            </Button>
+            <button className="pagination-button">Next</button>
           </div>
         </div>
       </CardContent>

@@ -1,24 +1,13 @@
-import Pending from "@/features/leave/component/pending";
-import ViewRequest from "@/features/leave/component/view";
+import LeaveHistory from "@/features/leave/component/history";
+import React from "react";
 
-interface PageProps {
-  params: { id: string };
-  searchParams: { [key: string]: string | string[] | undefined };
-}
-
-export default function PendingPage({ params, searchParams }: PageProps) {
+const AllHistoryPage = () => {
   return (
-    <div className="p-6 space-y-6">
-      <div className="rounded-lg border shadow-sm">
-        <h2 className="text-2xl font-semibold tracking-tight p-6 border-b">
-          Request Details
-        </h2>
-        <ViewRequest />
-      </div>
-
-      <div className="rounded-lg border text-card-foreground shadow-sm">
-        <Pending />
-      </div>
+    <div className="container mx-auto py-8">
+      <h1 className="text-2xl font-bold mb-4">Leave Request</h1>
+      <LeaveHistory />
     </div>
   );
-}
+};
+
+export default AllHistoryPage;

@@ -5,8 +5,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import "../styles/approval.css";
 
 export default function ApprovalShow() {
+  const router = useRouter();
+
+  const handleClose = () => {
+    router.back();
+  };
+
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
@@ -41,13 +49,9 @@ export default function ApprovalShow() {
 
         {/* Close Button */}
         <div className="flex justify-end">
-          <Button
-            className={cn(
-              "border-2 border-black bg-black text-white font-semibold hover:bg-white hover:text-black transition-colors"
-            )}
-          >
+          <button onClick={handleClose} className="approval-button">
             Close
-          </Button>
+          </button>
         </div>
       </CardContent>
     </Card>
