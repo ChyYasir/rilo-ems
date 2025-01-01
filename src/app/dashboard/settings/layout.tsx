@@ -55,7 +55,7 @@ export default function DashboardLayout({
     <div className="min-h-screen bg-background">
       <Navbar user={userData} />
       <Sidebar role={userRole} />
-      <main className={`pl-64 pt-16 min-h-screen ${isSettingsRoute ? "pt-28" : ""}`}>
+      <main className={`pl-2 pt-16 min-h-screen ${isSettingsRoute ? "pt-2" : ""}`}>
         {/* Conditional Navbar for Settings */}
         {isSettingsRoute && (
           <div className="relative flex items-center justify-between w-full h-16 px-4 bg-white border-b border-gray-200">
