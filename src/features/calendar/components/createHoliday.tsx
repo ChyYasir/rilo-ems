@@ -1,21 +1,27 @@
 "use client"
 
-import React, { useState } from 'react';
-import { createHolidayAction, getHolidaysAction } from '../server/actions/calendarActions';
-import { useToast } from "@/hooks/use-toast";
+import React, { useState, useEffect } from 'react';
+import { createHolidayAction, getHolidaysAction } from '@/features/calendar/server/actions/calendarActions';
+import styles from '../styles/createHoliday.module.css';
 
 const CreateHoliday = ({ setHolidays }: { setHolidays: any }) => {
     const [date, setDate] = useState('');
     const [occasion, setOccasion] = useState('');
-    const { toast } = useToast();
+    const [message, setMessage] = useState({ type: '', content: '' });
+
+    useEffect(() => {
+        if (message.content) {
+            const timer = setTimeout(() => {
+                setMessage({ type: '', content: '' });
+            }, 3000); // Message will disappear after 3 seconds
+
+            return () => clearTimeout(timer);
+        }
+    }, [message.content]);
 
     const handleCreate = async () => {
         if (!date || !occasion) {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "All fields are required"
-            });
+            setMessage({ type: 'error', content: 'All fields are required' });
             return;
         }
 
@@ -24,43 +30,41 @@ const CreateHoliday = ({ setHolidays }: { setHolidays: any }) => {
             const holidays = await getHolidaysAction();
             if (holidays.success) {
                 setHolidays(holidays.data);
-                toast({
-                    title: "Success",
-                    description: "Holiday created successfully"
-                });
+                setMessage({ type: 'success', content: 'Holiday created successfully' });
                 setDate('');
                 setOccasion('');
             }
         } else {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: result.error || "Failed to create holiday"
-            });
+            setMessage({ type: 'error', content: result.error || 'Failed to create holiday' });
         }
     };
 
     return (
-        <div className="space-y-4">
+        <div className={styles.container}>
             <input 
                 type="date" 
                 value={date} 
                 onChange={(e) => setDate(e.target.value)}
-                className="border p-2 rounded"
+                className={styles.input}
             />
             <input
                 type="text"
                 placeholder="Occasion"
                 value={occasion}
                 onChange={(e) => setOccasion(e.target.value)}
-                className="border p-2 rounded ml-2"
+                className={styles.input}
             />
             <button 
                 onClick={handleCreate}
-                className="bg-primary text-white px-4 py-2 rounded ml-2"
+                className={styles.button}
             >
-                Create
+                Create Holiday
             </button>
+            {message.content && (
+                <div className={message.type === 'error' ? styles.messageError : styles.messageSuccess}>
+                    {message.content}
+                </div>
+            )}
         </div>
     );
 };

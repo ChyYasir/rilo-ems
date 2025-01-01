@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import Filter from '@/features/calendar/components/filter';
 import Calendar from '@/features/calendar/components/calendar';
 import CreateHoliday from '@/features/calendar/components/createHoliday';
 import DeleteHoliday from '@/features/calendar/components/deleteHoliday';
@@ -14,7 +13,6 @@ const CalendarPage = () => {
         const fetchHolidays = async () => {
             const result = await getHolidaysAction();
             if (result.success && result.data) {
-                // Transform the data to match the expected type
                 const formattedHolidays = result.data.map(holiday => ({
                     date: holiday.date,
                     occasion: holiday.occasion
@@ -27,13 +25,24 @@ const CalendarPage = () => {
     }, []);
 
     return (
-        <div className="space-y-8">
-            <Filter />
-            <Calendar holidays={currentHolidays} />
-            <CreateHoliday setHolidays={setCurrentHolidays} />
-            <DeleteHoliday setHolidays={setCurrentHolidays} />
+        <div className="max-w-7xl mx-auto p-4 bg-gray-100 min-h-screen">
+            <h1 className="text-4xl font-bold text-center text-violet-900 py-8">Holiday Calendar</h1>
+            <div className="space-y-8">
+                <Calendar holidays={currentHolidays} />
+                <div className="grid md:grid-cols-2 gap-8 bg-white p-6 rounded-lg shadow-md">
+                    <div>
+                        <h2 className="text-2xl font-semibold mb-4 text-blue-900">Create Holiday</h2>
+                        <CreateHoliday setHolidays={setCurrentHolidays} />
+                    </div>
+                    <div>
+                        <h2 className="text-2xl font-semibold mb-4 text-blue-900">Delete Holiday</h2>
+                        <DeleteHoliday setHolidays={setCurrentHolidays} />
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };
 
 export default CalendarPage;
+

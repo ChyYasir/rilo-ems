@@ -1,20 +1,26 @@
 "use client"
 
-import React, { useState } from 'react';
-import { deleteHolidayAction, getHolidaysAction } from '../server/actions/calendarActions';
-import { useToast } from "@/hooks/use-toast";
+import React, { useState, useEffect } from 'react';
+import { deleteHolidayAction, getHolidaysAction } from '@/features/calendar/server/actions/calendarActions';
+import styles from '../styles/deleteHoliday.module.css';
 
 const DeleteHoliday = ({ setHolidays }: { setHolidays: any }) => {
     const [date, setDate] = useState('');
-    const { toast } = useToast();
+    const [message, setMessage] = useState({ type: '', content: '' });
+
+    useEffect(() => {
+        if (message.content) {
+            const timer = setTimeout(() => {
+                setMessage({ type: '', content: '' });
+            }, 3000); // Message will disappear after 3 seconds
+
+            return () => clearTimeout(timer);
+        }
+    }, [message.content]);
 
     const handleDelete = async () => {
         if (!date) {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Date is required"
-            });
+            setMessage({ type: 'error', content: 'Date is required' });
             return;
         }
 
@@ -23,37 +29,37 @@ const DeleteHoliday = ({ setHolidays }: { setHolidays: any }) => {
             const holidays = await getHolidaysAction();
             if (holidays.success) {
                 setHolidays(holidays.data);
-                toast({
-                    title: "Success",
-                    description: result.message
-                });
+                setMessage({ type: 'success', content: result.message || 'Holiday deleted successfully' });
                 setDate('');
             }
         } else {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: result.error || result.message || "Failed to delete holiday"
-            });
+            const errorMessage = result.error || result.message || 'Failed to delete holiday';
+            setMessage({ type: 'error', content: errorMessage });
         }
     };
 
     return (
-        <div className="space-y-4">
+        <div className={styles.container}>
             <input 
                 type="date" 
                 value={date} 
                 onChange={(e) => setDate(e.target.value)}
-                className="border p-2 rounded"
+                className={styles.input}
             />
             <button 
                 onClick={handleDelete}
-                className="bg-destructive text-destructive-foreground px-4 py-2 rounded ml-2"
+                className={styles.button}
             >
-                Delete
+                Delete Holiday
             </button>
+            {message.content && (
+                <div className={message.type === 'error' ? styles.messageError : styles.messageSuccess}>
+                    {message.content}
+                </div>
+            )}
         </div>
     );
 };
 
 export default DeleteHoliday;
+
