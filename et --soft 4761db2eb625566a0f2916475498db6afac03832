@@ -1,0 +1,175 @@
+[33mcommit 22fba5976d1ebbf2fb79378e11a60e7c28204a21[m[33m ([m[1;36mHEAD -> [m[1;32mfeature/settings[m[33m)[m
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Tue Dec 31 17:29:52 2024 +0600
+
+    feat: Backend started
+
+[33mcommit 4761db2eb625566a0f2916475498db6afac03832[m[33m ([m[1;31morigin/feature/settings[m[33m)[m
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Tue Dec 31 14:34:50 2024 +0600
+
+    feat: settings editing option  has been added
+
+[33mcommit c3496af4adce91ea6f5f31ab20d22efd1447ed34[m
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Tue Dec 31 12:50:39 2024 +0600
+
+    feat: company, profile, security has been added
+
+[33mcommit 9df5e4577471de09080d8d98cc002ce3940bf164[m
+Merge: 5676493 939516a
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Tue Dec 31 11:38:07 2024 +0600
+
+    feat: updated dashboard routing under app has been commited
+
+[33mcommit 567649305f40f90d907e1922fca38ac1b799d60e[m
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Tue Dec 31 11:33:14 2024 +0600
+
+    feat: updated all settings file
+
+[33mcommit 939516a9cb4cc8ca20ddc9a82230a7c103fe503d[m[33m ([m[1;31morigin/dev[m[33m, [m[1;32mdev[m[33m)[m
+Merge: 508eb60 9ab3d71
+Author: Yasir Rahman <85646537+ChyYasir@users.noreply.github.com>
+Date:   Tue Dec 31 11:23:02 2024 +0600
+
+    Merge pull request #5 from ChyYasir/hotfix/dashboard
+    
+    fix: dashboard folder
+
+[33mcommit 9ab3d71f2832d8737270b41db4e918a3c00dfbe9[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Tue Dec 31 11:16:36 2024 +0600
+
+    fix: dashboard folder
+
+[33mcommit a8a80cd5d7be0b66c9fcd3ca722ba6e631a73a0f[m
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Tue Dec 31 11:06:21 2024 +0600
+
+    feat: settings initiated again
+
+[33mcommit 179b411ecdaee383841b6e093ee482b2ea0bed2a[m
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Mon Dec 30 18:10:49 2024 +0600
+
+    feat: settings route initiated
+
+[33mcommit 33be55a383b5e8b4cc1e36ed2300b2552812ee4b[m
+Merge: 66284f6 508eb60
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Mon Dec 30 17:02:17 2024 +0600
+
+    fix: resolve merge conflicts
+
+[33mcommit 66284f662dd4e41955ace560de62922431c7ecd6[m
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Mon Dec 30 16:55:41 2024 +0600
+
+    feat: added personal information settings
+
+[33mcommit 508eb60de0a4ff45497bc302952c36fe19ddae94[m
+Merge: 4bdf067 54ef449
+Author: Yasir Rahman <85646537+ChyYasir@users.noreply.github.com>
+Date:   Mon Dec 30 15:08:55 2024 +0600
+
+    Merge pull request #4 from ChyYasir/hotfix/react-dependency
+    
+    Hotfix/react dependency
+
+[33mcommit 54ef4499b38220b859d79f3d89515c8e8027ddd2[m[33m ([m[1;31morigin/hotfix/react-dependency[m[33m)[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 15:06:22 2024 +0600
+
+    refactor: update react dependency
+
+[33mcommit 4bdf06756458218e975f02533c206a2bb6882ce0[m
+Merge: 7733477 b9399ed
+Author: Yasir Rahman <85646537+ChyYasir@users.noreply.github.com>
+Date:   Mon Dec 30 14:32:14 2024 +0600
+
+    Merge pull request #2 from ChyYasir/feature/dummy
+    
+    Updated Shadcn in readme
+
+[33mcommit 0797e5bd634acd78992ccc216ff5c167a9dce76b[m
+Author: mubinakib5 <mubinakib027@gmail.com>
+Date:   Mon Dec 30 14:30:08 2024 +0600
+
+    Settings Page Initiated
+
+[33mcommit b9399ed077174ff4fab475db38a95fd127977153[m[33m ([m[1;31morigin/feature/dummy[m[33m)[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 14:29:27 2024 +0600
+
+    docs: update readme
+
+[33mcommit 773347768d210e7b86c05db4c17da9142cb5029b[m
+Merge: 4d81ace 3ebc0e9
+Author: Yasir Rahman <85646537+ChyYasir@users.noreply.github.com>
+Date:   Mon Dec 30 13:22:32 2024 +0600
+
+    Merge pull request #1 from ChyYasir/hotfix/update-readme
+    
+    docs: add git collaboration guide in readme
+
+[33mcommit 3ebc0e916b010f714f54bf91873c7dd0031d4274[m[33m ([m[1;31morigin/hotfix/update-readme[m[33m)[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 13:19:09 2024 +0600
+
+    docs: add git collaboration guide in readme
+
+[33mcommit 4d81ace48cd4212a1adec9af44b7a45da32f3e02[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 12:41:23 2024 +0600
+
+    add readme file with instructions
+
+[33mcommit 10eaf562f92c094048e8f8b67a06f6cf9ab15394[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 12:22:03 2024 +0600
+
+    add ui
+
+[33mcommit b1b8da770240943ba0706b913c6217f91d2abfcf[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 12:21:06 2024 +0600
+
+    add auth feature
+
+[33mcommit b3846e7402ec596d43891a3038314377de348c76[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 12:19:48 2024 +0600
+
+    add auth api
+
+[33mcommit 2d8c1fd58c633f09ade1e31262073ce67e574633[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 12:18:11 2024 +0600
+
+    add types
+
+[33mcommit 71028228effd4186e2f762e6b8ac8bee0b1a12bc[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Mon Dec 30 11:17:04 2024 +0600
+
+    add error and response handler
+
+[33mcommit cc6daaff54e95d84fdc7ab425d38a3862d8ae70d[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Sun Dec 29 12:13:27 2024 +0600
+
+    add eslint config
+
+[33mcommit edfcb35dd588c8ecc727329bc261164e97759b70[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Sun Dec 29 12:12:43 2024 +0600
+
+    add database connection
+
+[33mcommit ef77fe815baebeab1235d1a53cb19806a02c3b33[m
+Author: ChyYasir <chyyasir2000@gmail.com>
+Date:   Thu Dec 26 17:08:47 2024 +0600
+
+    Initial commit from Create Next App
