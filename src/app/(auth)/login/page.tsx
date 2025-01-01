@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { LoginForm } from "@/features/auth/components/login-form";
+import { Loader } from "@/components/ui/loader";
 
 export default function LoginPage() {
   const { status } = useSession();
@@ -18,7 +19,11 @@ export default function LoginPage() {
   }, [status, router, from]);
 
   if (status === "loading") {
-    return null; // Or a loading spinner
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader className="h-8 w-8" />
+      </div>
+    );
   }
 
   return (

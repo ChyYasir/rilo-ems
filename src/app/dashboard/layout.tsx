@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/dashboard/navbar";
 import { Sidebar } from "@/components/dashboard/sidebar";
+import { Loader } from "@/components/ui/loader";
 
 export default function DashboardLayout({
   children,
@@ -12,11 +13,16 @@ export default function DashboardLayout({
 }) {
   const { data: session, status } = useSession();
   const router = useRouter();
-  console.log({ session });
+
   if (status === "loading") {
-    return null; // Or a loading spinner
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader className="h-8 w-8" />
+      </div>
+    );
   }
-  console.log({ status });
+
+  console.log({ session });
   if (status === "unauthenticated") {
     router.push("/login");
     return null;
