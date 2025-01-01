@@ -3,7 +3,11 @@
 import { auth } from '@/lib/auth';
 import { hash, compare } from 'bcryptjs';
 import connectDB from '@/lib/db';
+<<<<<<< HEAD
 import { User } from '../models/User';
+=======
+import { User } from '../models/securityInfo';
+>>>>>>> dev
 import { revalidatePath } from 'next/cache';
 
 interface ChangePasswordParams {
