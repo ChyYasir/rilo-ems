@@ -65,8 +65,11 @@ const routes = {
     },
     {
       title: "Payroll",
-      href: "/dashboard/payroll",
       icon: CreditCard,
+      children: [
+        { title: "My Payroll", href: "/dashboard/payroll/mypayroll" },
+        { title: "Employee Payroll", href: "/dashboard/payroll/employeepayroll" },
+      ]
     },
   ],
   employee: [
