@@ -14,13 +14,13 @@ interface ICompanyInfo {
   tin: string;
 }
 
-function serializeCompany(company: any) {
+function serializeCompany(company: Partial<ICompanyInfo>): ICompanyInfo {
   return {
-    name: company?.name || "RILO IT&SOFTWARE LTD",
-    email: company?.email || "it@rilogroup.com",
-    faxNo: company?.faxNo || "",
-    bin: company?.bin || "",
-    tin: company?.tin || ""
+    name: company.name || "RILO IT&SOFTWARE LTD",
+    email: company.email || "it@rilogroup.com",
+    faxNo: company.faxNo || "",
+    bin: company.bin || "",
+    tin: company.tin || ""
   };
 }
 
@@ -59,8 +59,8 @@ export async function updateCompanyInfo(data: Partial<ICompanyInfo>) {
       throw new Error("Unauthorized");
     }
 
-    if (session.user.role !== 'admin') {
-      throw new Error("Unauthorized: Only admins can update company information");
+    if (session?.role === 'admin' || session?.role === 'hr') {
+      throw new Error("Unauthorized: Only admins and HR can update company information");
     }
 
     const company = await Company.findOneAndUpdate(

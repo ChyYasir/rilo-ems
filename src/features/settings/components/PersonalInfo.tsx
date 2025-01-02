@@ -128,7 +128,7 @@ export default function PersonalInfo() {
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium">Name</label>
+                  <label className="text-sm font-bold">Name</label>
                   <Input
                     value={editedInfo.name}
                     onChange={(e) => setEditedInfo(prev => ({ ...prev, name: e.target.value }))}
@@ -136,7 +136,7 @@ export default function PersonalInfo() {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Email</label>
+                  <label className="text-sm font-bold">Email</label>
                   <Input
                     value={editedInfo.email}
                     disabled
@@ -144,35 +144,35 @@ export default function PersonalInfo() {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Phone</label>
+                  <label className="text-sm font-bold">Phone</label>
                   <Input
                     value={editedInfo.phone}
                     onChange={(e) => setEditedInfo(prev => ({ ...prev, phone: e.target.value }))}
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Address</label>
+                  <label className="text-sm font-bold">Address</label>
                   <Input
                     value={editedInfo.address}
                     onChange={(e) => setEditedInfo(prev => ({ ...prev, address: e.target.value }))}
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Department</label>
+                  <label className="text-sm font-bold">Department</label>
                   <Input
                     value={editedInfo.department}
                     onChange={(e) => setEditedInfo(prev => ({ ...prev, department: e.target.value }))}
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Position</label>
+                  <label className="text-sm font-bold">Position</label>
                   <Input
                     value={editedInfo.position}
                     onChange={(e) => setEditedInfo(prev => ({ ...prev, position: e.target.value }))}
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Join Date</label>
+                  <label className="text-sm font-bold">Join Date</label>
                   <Input
                     type="date"
                     value={editedInfo.joinDate}
@@ -185,7 +185,7 @@ export default function PersonalInfo() {
                 <h3 className="font-medium">Emergency Contact</h3>
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="text-sm font-medium">Name</label>
+                    <label className="text-sm font-bold">Name</label>
                     <Input
                       value={editedInfo.emergencyContact.name}
                       onChange={(e) => setEditedInfo(prev => ({
@@ -195,7 +195,7 @@ export default function PersonalInfo() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium">Relationship</label>
+                    <label className="text-sm font-bold">Relationship</label>
                     <Input
                       value={editedInfo.emergencyContact.relationship}
                       onChange={(e) => setEditedInfo(prev => ({
@@ -205,7 +205,7 @@ export default function PersonalInfo() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium">Phone</label>
+                    <label className="text-sm font-bold">Phone</label>
                     <Input
                       value={editedInfo.emergencyContact.phone}
                       onChange={(e) => setEditedInfo(prev => ({
