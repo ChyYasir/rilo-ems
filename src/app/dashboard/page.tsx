@@ -14,7 +14,8 @@ interface DashboardStats {
 export default function DashboardPage() {
   const { data: session } = useSession();
   const [stats, setStats] = useState<DashboardStats>({});
-
+  // console.log("database", process.env.MONGODB_URI)
+  // console.log("secret",process.env.NEXTAUTH_SECRET)
   useEffect(() => {
     // Fetch dashboard stats based on role
     if (session?.user?.role === "hr") {

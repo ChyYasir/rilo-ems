@@ -27,6 +27,7 @@ export type Team =
   | "Management";
 
 export interface IUser {
+  _id: mongoose.Types.ObjectId;
   employeeId: string;
   name: string;
   email: string;
