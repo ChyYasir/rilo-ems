@@ -95,7 +95,7 @@ export default function CreateLeave({
         endDate: formData.endDate,
         duration: formData.duration,
         reason: formData.reason,
-        submittedTo: reportingManagerId.toString(),
+        submittedTo: reportingManagerId,
         department,
         requestMessage: formData.reason,
       });
@@ -105,7 +105,7 @@ export default function CreateLeave({
           description: "Leave request created successfully",
           variant: "success",
         });
-        router.push("/dashboard/leave/approve");
+        router.push("/dashboard/leave/history");
         router.refresh();
       } else {
         setError(response.error || "Failed to create leave request");
