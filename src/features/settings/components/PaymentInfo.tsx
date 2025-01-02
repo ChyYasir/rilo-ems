@@ -1,109 +1,160 @@
 "use client";
 
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import EditIcon from '@mui/icons-material/Edit';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { PencilSquareIcon, BanknotesIcon } from "@heroicons/react/24/outline";
+import { toast } from 'sonner';
+import { getPaymentInfo, updatePaymentInfo } from '../server/actions/paymentActions';
+import { SettingsCard } from "@/components/settings/settings-card";
+
+interface PaymentInfo {
+  bankName: string;
+  accountNo: string;
+  branch: string;
+  tin: string;
+}
 
 export default function PaymentInfo() {
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    bankName: 'John Doe',
-    accountNo: 'john.doe@example.com',
-    branch: '+1 (123) 456-7890',
-    tin: '123 Main St, City, Country',
+  const [isOpen, setIsOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [paymentInfo, setPaymentInfo] = useState<PaymentInfo>({
+    bankName: '',
+    accountNo: '',
+    branch: '',
+    tin: '',
   });
+  const [editedInfo, setEditedInfo] = useState<PaymentInfo>(paymentInfo);
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-  };
+  useEffect(() => {
+    const loadPaymentInfo = async () => {
+      try {
+        const data = await getPaymentInfo();
+        if (data) {
+          setPaymentInfo(data);
+          setEditedInfo(data);
+        }
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to load payment information");
+      }
+    };
 
-  const handleSave = () => {
-    setIsEditing(false);
-    // Here you can handle the save logic such as sending data to the server
+    loadPaymentInfo();
+  }, []);
+
+  const handleSave = async () => {
+    setIsLoading(true);
+    try {
+      const updatedInfo = await updatePaymentInfo(editedInfo);
+      if (updatedInfo) {
+        setPaymentInfo(updatedInfo);
+        setIsOpen(false);
+        toast.success("Payment information updated successfully");
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to update payment information");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCancel = () => {
-    setIsEditing(false);
-    // Optionally, you can reset the form data to initial values here
+    setEditedInfo(paymentInfo);
+    setIsOpen(false);
   };
 
   return (
-    <div className="p-6 bg-gray-50">
-      <div className="flex items-center justify-between w-full p-4 bg-white border-b border-gray-200 rounded-t-lg">
-        <div className="text-lg font-semibold">Payment Information</div>
-        <Button
-          className="bg-primary text-white flex items-center space-x-2"
-          onClick={() => setIsEditing(true)}
-        >
-          <span>Edit</span>
-          <EditIcon />
-        </Button>
-      </div>
-      <div className="p-4 bg-white border border-gray-300 rounded-b-lg space-y-6">
-        <div className="flex justify-between items-center mb-4">
-          <label className="font-bold text-gray-600 w-1/4 text-left">Bank Name</label>
-          {isEditing ? (
-            <Input
-              className="w-3/4"
-              name="bankName"
-              value={formData.bankName}
-              onChange={handleInputChange}
-            />
-          ) : (
-            <span className="w-3/4 text-right">{formData.bankName}</span>
-          )}
-        </div>
-        <div className="flex justify-between items-center mb-4">
-          <label className="font-bold text-gray-600 w-1/4 text-left">Account No.</label>
-          {isEditing ? (
-            <Input
-              className="w-3/4"
-              name="accountNo"
-              value={formData.accountNo}
-              onChange={handleInputChange}
-            />
-          ) : (
-            <span className="w-3/4 text-right">{formData.accountNo}</span>
-          )}
-        </div>
-        <div className="flex justify-between items-center mb-4">
-          <label className="font-bold text-gray-600 w-1/4 text-left">Branch</label>
-          {isEditing ? (
-            <Input
-              className="w-3/4"
-              name="branch"
-              value={formData.branch}
-              onChange={handleInputChange}
-            />
-          ) : (
-            <span className="w-3/4 text-right">{formData.branch}</span>
-          )}
-        </div>
-        <div className="flex justify-between items-center mb-4">
-          <label className="font-bold text-gray-600 w-1/4 text-left">TIN</label>
-          {isEditing ? (
-            <Input
-              className="w-3/4"
-              name="tin"
-              value={formData.tin}
-              onChange={handleInputChange}
-            />
-          ) : (
-            <span className="w-3/4 text-right">{formData.tin}</span>
-          )}
-        </div>
-        {isEditing && (
-          <div className="flex justify-end space-x-4 mt-6">
-            <Button className="bg-primary text-white" onClick={handleSave}>Save</Button>
-            <Button className="bg-gray-300 text-gray-700" onClick={handleCancel}>Cancel</Button>
+    <SettingsCard
+      title="Payment Information"
+      description="Manage your payment and banking details"
+      icon={<BanknotesIcon className="h-5 w-5" />}
+      headerAction={
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+          <DialogTrigger asChild>
+            <Button
+              variant="default"
+              size="sm"
+              className="flex items-center gap-2 text-xs"
+            >
+              <PencilSquareIcon className="h-4 w-4" />
+              Edit
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit Payment Information</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <label className="text-sm font-medium">Bank Name</label>
+                <Input
+                  value={editedInfo.bankName}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setEditedInfo(prev => ({ ...prev, bankName: e.target.value }))}
+                  placeholder="Enter bank name"
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <label className="text-sm font-medium">Account Number</label>
+                <Input
+                  value={editedInfo.accountNo}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setEditedInfo(prev => ({ ...prev, accountNo: e.target.value }))}
+                  placeholder="Enter account number"
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <label className="text-sm font-medium">Branch</label>
+                <Input
+                  value={editedInfo.branch}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setEditedInfo(prev => ({ ...prev, branch: e.target.value }))}
+                  placeholder="Enter branch name"
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <label className="text-sm font-medium">TIN</label>
+                <Input
+                  value={editedInfo.tin}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setEditedInfo(prev => ({ ...prev, tin: e.target.value }))}
+                  placeholder="Enter TIN"
+                  required
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-4">
+              <Button onClick={handleSave} disabled={isLoading}>
+                {isLoading ? 'Saving...' : 'Save Changes'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCancel}
+              >
+                Cancel
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      }
+    >
+      <div className="grid gap-6">
+        {Object.entries(paymentInfo).map(([key, value]) => (
+          <div key={key} className="flex justify-between items-center">
+            <label className="text-sm font-medium text-gray-500">
+              {key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1')}
+            </label>
+            <div className="p-2 bg-gray-50 rounded-md text-gray-900 w-2/3">
+              {value || 'Not set'}
+            </div>
           </div>
-        )}
+        ))}
       </div>
-    </div>
+    </SettingsCard>
   );
 }
