@@ -17,7 +17,14 @@ export type BloodGroup =
   | "AB-"
   | "O+"
   | "O-";
-export type Currency = "BDT" | "USD" | "EUR" | "GBP";
+export type Currency = "BDT" | "USD";
+export type Team =
+  | "Frontend"
+  | "Backend"
+  | "DevOps"
+  | "Design"
+  | "Product"
+  | "Management";
 
 export interface IUser {
   employeeId: string;
@@ -35,6 +42,7 @@ export interface IUser {
   role: UserRole;
   jobTitle: string;
   department?: string;
+  team?: Team; // Add team to the schema
   joiningDate: Date;
   baseSalary: number;
   benefits: number;
@@ -85,6 +93,17 @@ const userSchema = new mongoose.Schema<IUser>(
     },
     jobTitle: { type: String, required: true },
     department: { type: String, required: true },
+    team: {
+      type: String,
+      enum: [
+        "Frontend",
+        "Backend",
+        "DevOps",
+        "Design",
+        "Product",
+        "Management",
+      ],
+    },
     joiningDate: { type: Date, required: true },
     baseSalary: { type: Number, required: true },
     benefits: { type: Number, required: true, default: 0 },

@@ -24,75 +24,98 @@ export function EmployeeProfile({ employee, onUpdate }: EmployeeProfileProps) {
           <h2 className="text-xl font-semibold">Personal Information</h2>
         </div>
         <div className="rounded-lg border p-6">
-          <div className="grid grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Name
-                </label>
-                <p className="mt-1">{employee.name}</p>
+          <div className="grid grid-cols-3 gap-6">
+            <div className="col-span-2">
+              <div className="grid grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Name
+                    </label>
+                    <p className="mt-1">{employee.name}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      ID
+                    </label>
+                    <p className="mt-1">{employee.id}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Email
+                    </label>
+                    <p className="mt-1">{employee.email}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Emergency Contact
+                    </label>
+                    <p className="mt-1">
+                      {employee.emergencyContact || "Not provided"}
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Phone
+                    </label>
+                    <p className="mt-1">{employee.phone}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Present Address
+                    </label>
+                    <p className="mt-1">
+                      {employee.presentAddress || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Permanent Address
+                    </label>
+                    <p className="mt-1">
+                      {employee.permanentAddress || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Gender
+                    </label>
+                    <p className="mt-1">{employee.gender || "Not provided"}</p>
+                  </div>
+                </div>
               </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">ID</label>
-                <p className="mt-1">{employee.id}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Email
-                </label>
-                <p className="mt-1">{employee.email}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Emergency Contact
-                </label>
-                <p className="mt-1">
-                  {employee.emergencyContact || "Not provided"}
-                </p>
+              <div className="mt-4 grid grid-cols-2 gap-6">
+                <div>
+                  <label className="text-sm font-medium text-gray-500">
+                    Date of Birth
+                  </label>
+                  <p className="mt-1">{employee.dob || "Not provided"}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">
+                    Blood Group
+                  </label>
+                  <p className="mt-1">
+                    {employee.bloodGroup || "Not provided"}
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Phone
-                </label>
-                <p className="mt-1">{employee.phone}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Present Address
-                </label>
-                <p className="mt-1">
-                  {employee.presentAddress || "Not provided"}
-                </p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Permanent Address
-                </label>
-                <p className="mt-1">
-                  {employee.permanentAddress || "Not provided"}
-                </p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Gender
-                </label>
-                <p className="mt-1">{employee.gender || "Not provided"}</p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Date of Birth
-                </label>
-                <p className="mt-1">{employee.dob || "Not provided"}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Blood Group
-                </label>
-                <p className="mt-1">{employee.bloodGroup || "Not provided"}</p>
+            <div className="flex flex-col items-center justify-start">
+              <div className="relative h-48 w-48 overflow-hidden rounded-lg border bg-gray-100">
+                {employee.photo ? (
+                  <img
+                    src={employee.photo}
+                    alt={`${employee.name}'s photo`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-gray-400">
+                    No photo available
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -197,43 +220,6 @@ export function EmployeeProfile({ employee, onUpdate }: EmployeeProfileProps) {
                   TIIN
                 </label>
                 <p className="mt-1">{employee.tiin || "Not provided"}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Salary Information */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold">Salary Information</h2>
-        <div className="rounded-lg border p-6">
-          <div className="grid grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Currency
-                </label>
-                <p className="mt-1">{employee.currency}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Base Salary
-                </label>
-                <p className="mt-1">{employee.baseSalary.toLocaleString()}</p>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Benefit
-                </label>
-                <p className="mt-1">{employee.benefit.toLocaleString()}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Total Salary
-                </label>
-                <p className="mt-1">{employee.totalSalary.toLocaleString()}</p>
               </div>
             </div>
           </div>
