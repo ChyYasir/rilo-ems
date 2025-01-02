@@ -1,6 +1,6 @@
 "use server";
 
-import { connectToDatabase } from "../utils/db";
+import connectDB from "@/lib/db";
 import Leave from "../models/leave";
 import User from "@/models/modelUser";
 import mongoose from "mongoose";
@@ -14,7 +14,7 @@ export async function fetchEmployeeLeaves(
   const getCachedLeaves = unstable_cache(
     async () => {
       try {
-        await connectToDatabase();
+        await connectDB();
 
         if (!mongoose.Types.ObjectId.isValid(employeeId)) {
           console.error("Invalid employee ID:", employeeId);
@@ -63,7 +63,7 @@ export async function fetchEmployeeLeaves(
 
 export async function fetchLeaveById(leaveId: string) {
   try {
-    await connectToDatabase();
+    await connectDB();
 
     if (!mongoose.Types.ObjectId.isValid(leaveId)) {
       return { success: false, error: "Invalid leave ID" };
@@ -95,7 +95,7 @@ export async function fetchPendingLeaves(
   userId: string
 ) {
   try {
-    await connectToDatabase();
+    await connectDB();
     const skip = (page - 1) * limit;
 
     // Base query for pending status

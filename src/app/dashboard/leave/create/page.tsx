@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import CreateLeave from "@/features/leave/component/create";
 import { redirect } from "next/navigation";
-import { connectToDatabase } from "@/features/leave/server/utils/db";
+import connectDB from "@/lib/db";
 import User from "@/models/modelUser";
 import mongoose from "mongoose";
 
@@ -18,7 +18,7 @@ export default async function CreateLeavePage() {
     redirect("/auth/signin");
   }
 
-  await connectToDatabase();
+  await connectDB();
   const userEmail = (session.user as any).email;
 
   if (!userEmail) {

@@ -1,7 +1,7 @@
 "use server";
 
 import Leave from "../models/leave";
-import { connectToDatabase } from "../utils/db";
+import connectDB from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
 export async function createLeave(data: {
@@ -17,7 +17,7 @@ export async function createLeave(data: {
   requestMessage?: string;
 }) {
   try {
-    await connectToDatabase();
+    await connectDB();
 
     // Create leave with the string value of reportingManagerId
     const leave = await Leave.create({

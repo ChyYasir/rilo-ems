@@ -1,7 +1,7 @@
 "use server";
 
 import Leave from "../models/leave";
-import { connectToDatabase } from "../utils/db";
+import connectDB from "@/lib/db";
 import { revalidatePath, revalidateTag } from "next/cache";
 import User from "@/models/modelUser";
 
@@ -12,7 +12,7 @@ export async function updateLeaveStatus(
   leaveType: string
 ) {
   try {
-    await connectToDatabase();
+    await connectDB();
     const leave = await Leave.findById(leaveId);
 
     if (!leave) {

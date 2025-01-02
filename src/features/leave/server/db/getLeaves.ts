@@ -1,4 +1,4 @@
-import { connectToDatabase } from "../utils/db";
+import connectDB from "@/lib/db";
 import Leave from "../models/leave";
 import User from "@/models/modelUser";
 import mongoose from "mongoose";
@@ -6,7 +6,7 @@ import mongoose from "mongoose";
 // Get all leaves with pagination
 export async function getAllLeaves(page = 1, limit = 10) {
   try {
-    await connectToDatabase();
+    await connectDB();
     const skip = (page - 1) * limit;
 
     const leaves = await Leave.find()
@@ -35,7 +35,7 @@ export async function getAllLeaves(page = 1, limit = 10) {
 // Get leave by ID
 export async function getLeaveById(id: string) {
   try {
-    await connectToDatabase();
+    await connectDB();
     const leave = await Leave.findById(id)
       .populate("employeeId")
       .populate("submittedTo");
@@ -57,7 +57,7 @@ export async function getLeavesByEmployeeId(
   limit = 10
 ) {
   try {
-    await connectToDatabase();
+    await connectDB();
     const skip = (page - 1) * limit;
 
     const leaves = await Leave.find({ employeeId })
@@ -100,7 +100,7 @@ export async function getLeavesByEmployeeId(
 // Get pending leaves
 export async function getPendingLeaves(page = 1, limit = 10) {
   try {
-    await connectToDatabase();
+    await connectDB();
     const skip = (page - 1) * limit;
 
     const leaves = await Leave.find({ status: "Pending" })
