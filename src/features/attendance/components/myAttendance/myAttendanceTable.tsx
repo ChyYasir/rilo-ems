@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { format, differenceInHours, differenceInMinutes } from "date-fns";
 import styles from '../../styles/todaysAttendance.module.css';
 import inputStyles from '../../styles/myAttendanceTable.module.css';
-import { getMyAttendanceByDateAction } from '../../server/actions/myAttendanceActions';
+import { getMyAttendanceByDateAction } from '../../server/db/myAttendanceActions';
 
 interface AttendanceRecord {
   _id: string;

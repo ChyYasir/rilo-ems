@@ -1,0 +1,42 @@
+.approval-button {
+  background-color: transparent;
+  border: 1px solid #000;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  color: #000;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.approval-button:hover {
+  background-color: #000;
+  color: #fff;
+}
+
+.textarea-readonly {
+  background-color: #f3f4f6;
+  color: #000;
+  border: 1px solid #e5e7eb;
+  resize: none;
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  min-height: 100px;
+}
+
+.action-button {
+  background-color: transparent;
+  border: 2px solid #000;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  color: #000;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.action-button:hover,
+.action-button.active {
+  background-color: #000;
+  color: #fff;
+}

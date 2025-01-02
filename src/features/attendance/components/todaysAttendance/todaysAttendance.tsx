@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { getTodayAttendanceAction, updateAttendanceStatusAction } from '../../server/actions/todayAttendanceActions';
+import { getTodayAttendanceAction, updateAttendanceStatusAction } from '../../server/db/todayAttendanceActions';
 import styles from '../../styles/todaysAttendance.module.css';
 
 interface AttendanceRecord {
