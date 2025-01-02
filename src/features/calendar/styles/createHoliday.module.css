@@ -1,0 +1,19 @@
+.container {
+  @apply space-y-4;
+}
+
+.input {
+  @apply w-full border-2 border-blue-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent !important;
+}
+
+.button {
+  @apply w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 !important;
+}
+
+.messageError {
+  @apply mt-2 p-2 rounded bg-red-100 text-red-700;
+}
+
+.messageSuccess {
+  @apply mt-2 p-2 rounded bg-green-100 text-green-700;
+} 
