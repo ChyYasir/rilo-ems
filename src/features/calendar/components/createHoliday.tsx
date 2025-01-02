@@ -1,7 +1,8 @@
 "use client"
 
 import React, { useState, useEffect } from 'react';
-import { createHolidayAction, getHolidaysAction } from '@/features/calendar/server/actions/calendarActions';
+import { createHolidayAction } from '@/features/calendar/server/actions/calendarActions';
+import { getHolidaysAction } from '@/features/calendar/server/db/getHolidays';
 import styles from '../styles/createHoliday.module.css';
 
 const CreateHoliday = ({ setHolidays }: { setHolidays: any }) => {

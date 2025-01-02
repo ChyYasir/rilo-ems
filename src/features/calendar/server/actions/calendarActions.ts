@@ -6,6 +6,7 @@ import { authConfig } from "@/auth.config";
 import connectDB from "@/lib/db";
 import Holiday from "../models/holidayModel";
 import { ApiResponse } from "@/lib/api/api-response";
+import { getHolidaysAction } from "../db/getHolidays";
 
 async function checkHRAccess() {
   const session = await getServerSession(authConfig as AuthOptions);
@@ -50,21 +51,5 @@ export async function deleteHolidayAction({ date }: { date: string }) {
       success: false, 
       error: error instanceof Error ? error.message : "Failed to delete holiday" 
     };
-  }
-}
-
-export async function getHolidaysAction() {
-  try {
-    await connectDB();
-    const holidays = await Holiday.find().lean();
-    return { 
-      success: true, 
-      data: holidays.map(holiday => ({
-        date: holiday.date,
-        occasion: holiday.occasion
-      }))
-    };
-  } catch (error) {
-    return { success: false, error: "Failed to fetch holidays" };
   }
 }

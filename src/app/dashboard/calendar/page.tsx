@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import Calendar from '@/features/calendar/components/calendar';
 import CreateHoliday from '@/features/calendar/components/createHoliday';
 import DeleteHoliday from '@/features/calendar/components/deleteHoliday';
-import { getHolidaysAction } from '@/features/calendar/server/actions/calendarActions';
+import { getHolidaysAction } from '@/features/calendar/server/db/getHolidays';
 
 const CalendarPage = () => {
     const { data: session } = useSession();
