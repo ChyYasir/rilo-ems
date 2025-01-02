@@ -1,6 +1,6 @@
 import NextAuth from "next-auth";
 
-import { authConfig } from "@/features/auth/config/auth.config";
+import { authConfig } from "@/auth.config";
 
 const handler = NextAuth(authConfig);
 
