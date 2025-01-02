@@ -95,7 +95,7 @@ const routes = {
       title: "Leave",
       icon: FileText,
       children: [
-        { title: "Request Leave", href: "/dashboard/leave/request" },
+        { title: "Request Leave", href: "/dashboard/leave/create" },
         { title: "History", href: "/dashboard/leave/history" },
       ],
     },
