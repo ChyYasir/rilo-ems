@@ -49,7 +49,7 @@ const userSchema = new mongoose.Schema<IUser>(
     salary: Number,
     employeeStatus: {
       type: String,
-      enum: ["Full-Time", "Part-Time"],
+      enum: ["Paid", "Unpaid"],
     },
     reportingManagerId: String,
     isActive: { type: Boolean, default: true },

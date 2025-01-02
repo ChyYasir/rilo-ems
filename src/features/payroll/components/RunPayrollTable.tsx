@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,14 +15,23 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast";
+import { getPendingPayrolls, updatePayrolls, updatePayDate } from "../server/actions/payroll"
+import { Calendar } from 'lucide-react'
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar as CalendarComponent } from "@/components/ui/calendar"
+import { format } from "date-fns"
 
 interface Employee {
   id: string
+  employeeId: string
   name: string
   jobTitle: string
   baseSalary: number
   benefit: number
   totalSalary: number
+  payrollId: string
+  status: string
+  payDate: Date
 }
 
 export default function RunPayroll() {
@@ -33,60 +42,48 @@ export default function RunPayroll() {
   const [selectedYear, setSelectedYear] = useState<string>("all")
   const [selectedMonth, setSelectedMonth] = useState<string>("all")
   const [currentPage, setCurrentPage] = useState(1)
+  const [employees, setEmployees] = useState<Employee[]>([])
+  const [loading, setLoading] = useState(true)
   
   const years = ["2023", "2024", "2025"]
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
   
-  const employees: Employee[] = [
-    {
-      id: "EMP001",
-      name: "John Doe",
-      jobTitle: "Senior Developer",
-      baseSalary: 6000,
-      benefit: 800,
-      totalSalary: 6800
-    },
-    {
-      id: "EMP002",
-      name: "Jane Smith",
-      jobTitle: "Product Manager",
-      baseSalary: 7000,
-      benefit: 1000,
-      totalSalary: 8000
-    },
-    {
-      id: "EMP003",
-      name: "Mike Johnson",
-      jobTitle: "UI Designer",
-      baseSalary: 5500,
-      benefit: 700,
-      totalSalary: 6200
-    },
-    {
-      id: "EMP004",
-      name: "Sarah Williams",
-      jobTitle: "DevOps Engineer",
-      baseSalary: 6500,
-      benefit: 900,
-      totalSalary: 7400
-    },
-    {
-      id: "EMP005",
-      name: "Alex Brown",
-      jobTitle: "QA Engineer",
-      baseSalary: 5000,
-      benefit: 600,
-      totalSalary: 5600
-    },
-    {
-      id: "EMP006",
-      name: "Emily Davis",
-      jobTitle: "Backend Developer",
-      baseSalary: 5800,
-      benefit: 750,
-      totalSalary: 6550
+  useEffect(() => {
+    async function fetchPendingPayrolls() {
+      try {
+        const result = await getPendingPayrolls();
+        if (result.success && result.data) {
+          const uniqueEmployees = Array.from(new Map(result.data.map(employee => [employee.id, employee])).values());
+          setEmployees(uniqueEmployees.map(employee => ({
+            ...employee,
+            employeeId: employee.employeeId,
+            name: employee.name,
+            jobTitle: employee.jobTitle,
+            payDate: employee.payDate ? new Date(employee.payDate) : new Date(),
+          })));
+        } else {
+          setEmployees([]);
+          toast({
+            title: "Error",
+            description: result.message,
+            variant: "destructive"
+          });
+        }
+      } catch (error) {
+        setEmployees([]);
+        console.error("Error fetching pending payrolls:", error);
+        toast({
+          title: "Error",
+          description: "Failed to fetch pending payrolls",
+          variant: "destructive"
+        });
+      } finally {
+        setLoading(false);
+      }
     }
-  ]
+
+    fetchPendingPayrolls();
+  }, [toast]);
 
   const handleSelectAll = () => {
     if (selectedEmployees.length === employees.length) {
@@ -113,23 +110,67 @@ export default function RunPayroll() {
     }).format(amount)
   }
 
-  const handleSubmitPayroll = () => {
-    console.log("Submitting payroll for:", selectedEmployees)
-    toast({
-      title: "Success",
-      description: "Payment Updated Successfully",
-    });
-    router.push('/dashboard/payroll/employeepayroll')
-  }
+  const handleSubmitPayroll = async () => {
+    try {
+      if (selectedEmployees.length === 0) {
+        toast({
+          title: "Error",
+          description: "Please select at least one employee",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      const payrollIds = selectedEmployees.map(emp => emp.payrollId);
+      const result = await updatePayrolls(payrollIds);
+      
+      if (result.success) {
+        toast({
+          title: "Success",
+          description: "Payroll processed successfully",
+        });
+        // Refresh the list after update
+        const updatedResult = await getPendingPayrolls();
+        if (updatedResult.success && updatedResult.data) {
+          const uniqueEmployees = Array.from(new Map(updatedResult.data.map(employee => [employee.id, employee])).values());
+          setEmployees(uniqueEmployees.map(employee => ({
+            ...employee,
+            employeeId: employee.employeeId,
+            name: employee.name,
+            jobTitle: employee.jobTitle,
+            payDate: employee.payDate ? new Date(employee.payDate) : new Date(),
+          })));
+          setSelectedEmployees([]);
+        }
+      } else {
+        toast({
+          title: "Error",
+          description: result.message || "Failed to process payroll",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error("Error processing payroll:", error);
+      toast({
+        title: "Error",
+        description: "Failed to process payroll",
+        variant: "destructive"
+      });
+    }
+  };
 
   return (
     <div className="w-full max-w-6xl mx-auto p-4 space-y-4">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Run Payroll</h1>
-        <Button onClick={handleSelectAll}>
-          {selectedEmployees.length === employees.length ? "Deselect All" : "Select All"}
-        </Button>
-      </div>
+      {loading ? (
+        <div>Loading...</div>
+      ) : (
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold">Run Payroll</h1>
+          <Button onClick={handleSelectAll}>
+            {selectedEmployees.length === employees.length ? "Deselect All" : "Select All"}
+          </Button>
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row gap-4">
         <Input
@@ -187,23 +228,69 @@ export default function RunPayroll() {
               <TableHead className="text-right">Base Salary</TableHead>
               <TableHead className="text-right">Benefit</TableHead>
               <TableHead className="text-right">Total Salary</TableHead>
+              <TableHead className="text-center">Pay Date</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {employees.map((employee) => (
-              <TableRow key={employee.id}>
+              <TableRow key={employee.payrollId}>
                 <TableCell>
                   <Checkbox
                     checked={selectedEmployees.some(e => e.id === employee.id)}
                     onCheckedChange={() => handleSelectEmployee(employee)}
                   />
                 </TableCell>
-                <TableCell>{employee.id}</TableCell>
+                <TableCell>{employee.employeeId}</TableCell>
                 <TableCell>{employee.name}</TableCell>
                 <TableCell>{employee.jobTitle}</TableCell>
                 <TableCell className="text-right">{formatCurrency(employee.baseSalary)}</TableCell>
                 <TableCell className="text-right">{formatCurrency(employee.benefit)}</TableCell>
                 <TableCell className="text-right">{formatCurrency(employee.totalSalary)}</TableCell>
+                <TableCell className="text-center">
+                  <div className="flex items-center justify-center gap-2">
+                    {format(new Date(employee.payDate), 'MMM dd, yyyy')}
+                    <Popover>
+                      <PopoverTrigger>
+                        <Calendar className="h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground" />
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0">
+                        <CalendarComponent
+                          mode="single"
+                          selected={new Date(employee.payDate)}
+                          onSelect={async (date) => {
+                            if (date) {
+                              const result = await updatePayDate(employee.payrollId, date);
+                              if (result.success) {
+                                // Refresh the list
+                                const updatedResult = await getPendingPayrolls();
+                                if (updatedResult.success && updatedResult.data) {
+                                  const uniqueEmployees = Array.from(new Map(updatedResult.data.map(employee => [employee.id, employee])).values());
+                                  setEmployees(uniqueEmployees.map(employee => ({
+                                    ...employee,
+                                    employeeId: employee.employeeId,
+                                    name: employee.name,
+                                    jobTitle: employee.jobTitle,
+                                    payDate: employee.payDate ? new Date(employee.payDate) : new Date(),
+                                  })));
+                                }
+                                toast({
+                                  title: "Success",
+                                  description: "Pay date updated successfully"
+                                });
+                              } else {
+                                toast({
+                                  title: "Error",
+                                  description: result.message,
+                                  variant: "destructive"
+                                });
+                              }
+                            }
+                          }}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

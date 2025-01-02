@@ -9,6 +9,7 @@ export type UserRole = "hr" | "employee" | "accountant";
 export type EmployeeStatus = "Full-Time" | "Part-Time";
 
 export interface IUser {
+  _id: mongoose.Types.ObjectId;
   employeeId: string;
   name: string;
   email: string;
