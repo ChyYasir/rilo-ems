@@ -20,6 +20,7 @@ export type BloodGroup =
 export type Currency = "BDT" | "USD" | "EUR" | "GBP";
 
 export interface IUser {
+  _id: mongoose.Types.ObjectId;
   employeeId: string;
   name: string;
   email: string;

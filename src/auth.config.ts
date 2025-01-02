@@ -1,3 +1,4 @@
+import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { login } from "@/features/auth/server/actions/actionAuth";
 import { ApiError } from "@/lib/exceptions/api-error";
@@ -6,7 +7,7 @@ if (!process.env.NEXTAUTH_SECRET) {
   throw new Error("Please provide NEXTAUTH_SECRET environment variable");
 }
 
-export const authConfig = {
+export const authConfig: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: "credentials",
@@ -49,7 +50,7 @@ export const authConfig = {
     signIn: "/login",
   },
   session: {
-    strategy: "jwt",
+    strategy: "jwt" as const,
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   secret: process.env.NEXTAUTH_SECRET,
