@@ -36,8 +36,8 @@ const routes = {
       title: "Attendance",
       icon: Clock,
       children: [
-        { title: "My Attendance", href: "/dashboard/attendance/my" },
-        { title: "Today's Attendance", href: "/dashboard/attendance/today" },
+        { title: "My Attendance", href: "/dashboard/attendance/myAttendance" },
+        { title: "Todays Attendance", href: "/dashboard/attendance/todaysAttendance" },
       ],
     },
     {
@@ -79,8 +79,7 @@ const routes = {
       title: "Attendance",
       icon: Clock,
       children: [
-        { title: "Request Attendance", href: "/dashboard/attendance/request" },
-        { title: "History", href: "/dashboard/attendance/history" },
+        { title: "My Attendance", href: "/dashboard/attendance/myAttendance" },
       ],
     },
     {
