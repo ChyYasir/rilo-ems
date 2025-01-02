@@ -1,6 +1,6 @@
 "use server";
 
-import dbConnect from "@/features/employees/server/db";
+import connectDB from "@/lib/db";
 import User, { IUser, generatePassword } from "@/models/modelUser";
 import { FormData as EmployeeFormData } from "../../components/add-employee-form";
 import { Employee } from "../../types/employee";
@@ -45,7 +45,7 @@ export async function addEmployee(
   employeeData: EmployeeFormData
 ): Promise<AddEmployeeResponse> {
   try {
-    await dbConnect();
+    await connectDB();
 
     const plainPassword = generatePassword(); // Generate a plain password
     const hashedPassword = await bcrypt.hash(plainPassword, 10); // Hash the password

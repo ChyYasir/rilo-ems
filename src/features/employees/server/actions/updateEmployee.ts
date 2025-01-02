@@ -1,6 +1,6 @@
 "use server";
 
-import dbConnect from "@/features/employees/server/db";
+import connectDB from "@/lib/db";
 import User, { IUser } from "@/models/modelUser";
 import { Employee } from "../../types/employee";
 
@@ -48,7 +48,7 @@ export async function updateEmployee(
   }
 ) {
   try {
-    await dbConnect();
+    await connectDB();
     console.log("Updating employee with ID:", employeeId, "Data:", data);
 
     const updateData = {

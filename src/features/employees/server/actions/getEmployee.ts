@@ -1,6 +1,6 @@
 "use server";
 
-import dbConnect from "@/features/employees/server/db";
+import connectDB from "@/lib/db";
 import User, { IUser } from "@/models/modelUser";
 import { Employee } from "../../types/employee";
 
@@ -40,7 +40,7 @@ function convertToEmployee(user: IUser): Employee {
 
 export async function getEmployee(employeeId: string) {
   try {
-    await dbConnect();
+    await connectDB();
 
     const user = await User.findOne({ employeeId, isActive: true });
 

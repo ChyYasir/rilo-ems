@@ -1,6 +1,6 @@
 "use server";
 
-import dbConnect from "@/features/employees/server/db";
+import connectDB from "@/lib/db";
 import User from "@/models/modelUser";
 import { Employee } from "../../types/employee";
 
@@ -49,7 +49,7 @@ function convertToEmployee(user: any): Employee {
 
 export async function getEmployees(params: QueryParams) {
   try {
-    await dbConnect();
+    await connectDB();
     console.log("Fetching employees with params:", params);
 
     const page = params.page || 1;
