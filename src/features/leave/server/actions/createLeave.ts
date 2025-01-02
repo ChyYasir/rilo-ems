@@ -18,8 +18,12 @@ export async function createLeave(data: {
 }) {
   try {
     await connectToDatabase();
+
+    // Create leave with the string value of reportingManagerId
     const leave = await Leave.create({
       ...data,
+      employeeId: data.employeeId,
+      submittedTo: data.submittedTo,
       status: "Pending",
     });
 

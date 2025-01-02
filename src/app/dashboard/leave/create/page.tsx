@@ -1,26 +1,40 @@
 import { getServerSession } from "next-auth";
 import CreateLeave from "@/features/leave/component/create";
 import { redirect } from "next/navigation";
+import { connectToDatabase } from "@/features/leave/server/utils/db";
+import User from "@/models/modelUser";
+import mongoose from "mongoose";
+
+interface UserWithManager {
+  _id: string;
+  reportingManagerId?: string;
+  department?: string;
+}
 
 export default async function CreateLeavePage() {
-  // Cast session to include the properties we need
-  const session = (await getServerSession()) as {
-    user?: {
-      id?: string;
-      role?: string;
-      department?: string;
-      reportingManagerId?: string;
-    };
-  };
+  const session = await getServerSession();
 
   if (!session?.user) {
     redirect("/auth/signin");
   }
 
-  // Use session data if available, otherwise fallback to dummy values
-  const reportingManagerId =
-    session.user.reportingManagerId || "65f29b86541221f3c4c0f2a1";
-  const department = session.user.department || "Engineering";
+  await connectToDatabase();
+  const userEmail = (session.user as any).email;
+
+  if (!userEmail) {
+    throw new Error("User email not found in session");
+  }
+
+  const user = (await User.findOne({ email: userEmail })
+    .select("_id department reportingManagerId")
+    .lean()) as UserWithManager;
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const reportingManagerId = user.reportingManagerId || "default_manager";
+  const department = user.department || "default_department";
 
   return (
     <div className="p-6">

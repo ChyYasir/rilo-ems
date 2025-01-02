@@ -7,6 +7,13 @@ import { fetchLeaveById } from "../server/actions/getLeaves";
 import { useSession } from "next-auth/react";
 import type { Leave } from "../types/leave";
 
+interface Employee {
+  name?: string;
+  email?: string;
+  jobTitle?: string;
+  department?: string;
+}
+
 export default function ViewRequest() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
@@ -46,8 +53,7 @@ export default function ViewRequest() {
     return <div>Error: {error || "Failed to load leave details"}</div>;
   }
 
-  const employeeData = leaveData.employeeId || {};
-  const submittedToData = leaveData.submittedTo || {};
+  const employeeData = (leaveData.employeeId || {}) as Employee;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -123,7 +129,7 @@ export default function ViewRequest() {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Submitted To</p>
-              <p className="font-medium">{submittedToData.name || "N/A"}</p>
+              <p className="font-medium">{leaveData.submittedTo || "N/A"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Requested On</p>

@@ -43,8 +43,7 @@ const leaveSchema = new Schema(
     requestMessage: String,
     message: String,
     submittedTo: {
-      type: Schema.Types.ObjectId,
-      ref: "users",
+      type: String,
       required: true,
     },
     requestedOn: {

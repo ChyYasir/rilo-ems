@@ -16,9 +16,7 @@ export interface Leave {
   requestMessage?: string;
   approvalMessage?: string;
   rejectionMessage?: string;
-  submittedTo: {
-    name: string;
-  };
+  submittedTo: string;
   requestedOn: Date;
   approvedOn?: Date;
   rejectedOn?: Date;

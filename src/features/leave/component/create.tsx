@@ -46,9 +46,22 @@ export default function CreateLeave({
     endDate: undefined as Date | undefined,
     duration: 0,
     reason: "",
-    submittedTo: "Reporting Manager",
+    submittedTo: reportingManagerId,
     requestedOn: new Date(),
   });
+
+  React.useEffect(() => {
+    if (
+      reportingManagerId === "default_manager" ||
+      department === "default_department"
+    ) {
+      toast({
+        description:
+          "Warning: Using default values. Please update your profile.",
+        variant: "default",
+      });
+    }
+  }, [reportingManagerId, department, toast]);
 
   // Calculate duration in days based on the selected start and end dates
   React.useEffect(() => {
@@ -82,7 +95,7 @@ export default function CreateLeave({
         endDate: formData.endDate,
         duration: formData.duration,
         reason: formData.reason,
-        submittedTo: reportingManagerId,
+        submittedTo: reportingManagerId.toString(),
         department,
         requestMessage: formData.reason,
       });
@@ -288,7 +301,7 @@ export default function CreateLeave({
                   endDate: undefined,
                   duration: 0,
                   reason: "",
-                  submittedTo: "Reporting Manager",
+                  submittedTo: reportingManagerId,
                   requestedOn: new Date(),
                 })
               }

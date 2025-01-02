@@ -29,11 +29,6 @@ export async function fetchEmployeeLeaves(
             model: User,
             select: "name email jobTitle department -_id",
           })
-          .populate({
-            path: "submittedTo",
-            model: User,
-            select: "name -_id",
-          })
           .select("-__v")
           .lean()
           .sort({ createdAt: -1 })
@@ -58,8 +53,8 @@ export async function fetchEmployeeLeaves(
     },
     [`employee-leaves-${employeeId}-${page}-${limit}`],
     {
-      revalidate: 30, // Cache for 30 seconds
-      tags: [`employee-leaves-${employeeId}`], // Tag for cache invalidation
+      revalidate: 30,
+      tags: [`employee-leaves-${employeeId}`],
     }
   );
 
@@ -79,11 +74,6 @@ export async function fetchLeaveById(leaveId: string) {
         path: "employeeId",
         model: User,
         select: "name email jobTitle department -_id",
-      })
-      .populate({
-        path: "submittedTo",
-        model: User,
-        select: "name -_id",
       })
       .lean();
 
@@ -130,11 +120,6 @@ export async function fetchPendingLeaves(
         path: "employeeId",
         model: User,
         select: "name email jobTitle department",
-      })
-      .populate({
-        path: "submittedTo",
-        model: User,
-        select: "name",
       })
       .sort({ createdAt: -1 })
       .skip(skip)
