@@ -9,7 +9,7 @@ import { RegisterEmployeeData } from "@/types/user";
 import { LoginResponse, RegisterResponse } from "@/features/auth/types";
 import connectDB from "@/lib/db";
 import { getServerSession } from "next-auth";
-import { authConfig } from "@/features/auth/config/auth.config";
+import { authConfig } from "@/auth.config";
 
 export async function registerEmployee(
   userData: RegisterEmployeeData

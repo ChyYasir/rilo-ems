@@ -11,7 +11,7 @@ const leaveSchema = new Schema(
     },
     leaveType: {
       type: String,
-      enum: ["Paid", "Sick", "Non-Paid"],
+      enum: ["Paid", "Sick", "Unpaid"],
       required: true,
     },
     durationType: {
