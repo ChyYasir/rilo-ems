@@ -22,10 +22,23 @@ import { Input } from "@/components/ui/input";
 import { createLeave } from "../server/actions/createLeave";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { Toast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
-export const LeaveForm: React.FC = () => {
+interface CreateLeaveProps {
+  reportingManagerId: string;
+  department: string;
+}
+
+export default function CreateLeave({
+  reportingManagerId,
+  department,
+}: CreateLeaveProps) {
   const router = useRouter();
+  const { toast } = useToast();
   const { data: session } = useSession();
+  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = React.useState({
     durationType: "Full Day",
     leaveType: "Paid",
@@ -51,24 +64,17 @@ export const LeaveForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!session?.user?.id) {
-      alert("You must be logged in to create a leave request");
-      return;
-    }
-
-    if (!formData.startDate || !formData.endDate) {
-      alert("Please select both start and end dates");
-      return;
-    }
-
-    if (!formData.reason) {
-      alert("Please provide a reason for leave");
-      return;
-    }
-
     try {
-      const result = await createLeave({
+      if (!session?.user?.id) return;
+      if (!formData.startDate || !formData.endDate) {
+        toast({
+          description: "Please select both start and end dates",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const response = await createLeave({
         employeeId: session.user.id,
         leaveType: formData.leaveType,
         durationType: formData.durationType,
@@ -76,20 +82,31 @@ export const LeaveForm: React.FC = () => {
         endDate: formData.endDate,
         duration: formData.duration,
         reason: formData.reason,
-        submittedTo: "65c0b3d52e74b85d6c8fb6d9",
+        submittedTo: reportingManagerId,
+        department,
         requestMessage: formData.reason,
       });
 
-      if (result.success) {
-        router.push("/dashboard/leave/my");
+      if (response.success) {
+        toast({
+          description: "Leave request created successfully",
+          variant: "success",
+        });
+        router.push("/dashboard/leave/approve");
+        router.refresh();
       } else {
-        alert(result.error || "Failed to create leave request");
+        setError(response.error || "Failed to create leave request");
+        toast({
+          description: response.error || "Failed to create leave request",
+          variant: "destructive",
+        });
       }
-    } catch (error: any) {
-      alert(
-        error.message || "An error occurred while creating the leave request"
-      );
-      console.error("Leave creation error:", error);
+    } catch (error) {
+      setError("Failed to create leave request");
+      toast({
+        description: "Failed to create leave request",
+        variant: "destructive",
+      });
     }
   };
 
@@ -286,4 +303,4 @@ export const LeaveForm: React.FC = () => {
       </CardContent>
     </Card>
   );
-};
+}

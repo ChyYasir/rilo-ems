@@ -6,6 +6,7 @@
   padding: 0.5rem 1rem;
   color: #000;
   font-weight: 500;
+  transition: all 0.2s ease;
 }
 
 .view-details-btn:hover {
@@ -15,25 +16,38 @@
 
 /* Pagination styles */
 .pagination-btn {
-  min-width: 40px;
-  border: 1px solid #e2e8f0;
-  padding: 0.5rem;
   background-color: transparent;
+  border: 1px solid #000;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
   color: #000;
   font-weight: 500;
+  margin: 0 0.25rem;
 }
 
-.pagination-btn:hover {
-  background-color: #f7fafc;
+.pagination-btn:hover:not(:disabled) {
+  background-color: #000;
+  color: #fff;
 }
 
 .pagination-btn.active {
   background-color: #000;
   color: #fff;
-  border-color: #000;
-  font-weight: 600;
 }
 
 .items-per-page-select {
   width: 70px;
+}
+
+.leave-balance {
+  background-color: #f8f9fa;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.leave-balance-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
 }

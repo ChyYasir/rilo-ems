@@ -1,14 +1,11 @@
 /* Reset button styles */
 .custom-button {
-  all: unset;
-  cursor: pointer;
-  padding: 8px 16px;
+  background-color: transparent;
   border: 1px solid #000;
-  border-radius: 4px;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
   color: #000;
   font-weight: 500;
-  font-size: 14px;
-  text-align: center;
   transition: all 0.2s ease;
 }
 
@@ -20,37 +17,36 @@
 /* Pagination styles */
 .pagination-container {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 0.25rem;
 }
 
 .pagination-button {
-  all: unset;
-  cursor: pointer;
-  padding: 8px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  min-width: 40px;
-  text-align: center;
+  background-color: transparent;
+  border: 1px solid #000;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
   color: #000;
   font-weight: 500;
-  transition: all 0.2s ease;
+  margin: 0 0.25rem;
 }
 
-.pagination-button:hover {
-  background-color: #f7fafc;
+.pagination-button:hover:not(:disabled) {
+  background-color: #000;
+  color: #fff;
 }
 
 .pagination-button.active {
   background-color: #000;
   color: #fff;
-  border-color: #000;
+}
+
+.pagination-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Select styles */
 .items-select {
-  min-width: 70px;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  padding: 4px 8px;
+  width: 100px;
 }

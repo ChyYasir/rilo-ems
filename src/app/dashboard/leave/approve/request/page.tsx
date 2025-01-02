@@ -1,4 +1,5 @@
 import Pending from "@/features/leave/component/pending";
+import ViewRequest from "@/features/leave/component/view";
 
 interface PageProps {
   params: { id: string };
@@ -12,7 +13,7 @@ export default function PendingPage({ params, searchParams }: PageProps) {
         <h2 className="text-2xl font-semibold tracking-tight p-6 border-b">
           Request Details
         </h2>
-        <Pending />
+        <ViewRequest />
       </div>
 
       <div className="rounded-lg border text-card-foreground shadow-sm">

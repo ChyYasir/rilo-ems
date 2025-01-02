@@ -1,119 +1,138 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { fetchLeaveById } from "../server/actions/getLeaves";
+import { useSession } from "next-auth/react";
+import type { Leave } from "../types/leave";
 
-interface RequestDetails {
-  name: string;
-  id: string;
-  email: string;
-  phone: string;
-  role: string;
-  department: string;
-  team: string;
-  durationType: string;
-  leaveType: string;
-  startingDate: string;
-  endingDate: string;
-  duration: string;
-  submittedTo: string;
-  requestedOn: string;
-}
+export default function ViewRequest() {
+  const searchParams = useSearchParams();
+  const { data: session } = useSession();
+  const [leaveData, setLeaveData] = useState<Leave | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-export default function ViewRequest({
-  request = {
-    name: "John Smith",
-    id: "EMP123",
-    email: "john.smith@company.com",
-    phone: "+1 234 567 8900",
-    role: "Software Engineer",
-    department: "Engineering",
-    team: "Frontend",
-    durationType: "Full Day",
-    leaveType: "Annual Leave",
-    startingDate: "2024-01-15",
-    endingDate: "2024-01-20",
-    duration: "5 days",
-    submittedTo: "Jane Doe",
-    requestedOn: "2024-01-10",
-  },
-}: {
-  request?: RequestDetails;
-}) {
+  useEffect(() => {
+    const fetchLeaveData = async () => {
+      try {
+        const leaveId = searchParams.get("id");
+        if (!leaveId) {
+          setError("Leave ID not found");
+          return;
+        }
+        const response = await fetchLeaveById(leaveId);
+        if (response.success && response.data) {
+          setLeaveData(response.data);
+        } else {
+          setError(response.error || "Failed to fetch leave data");
+        }
+      } catch (error) {
+        setError("Failed to fetch leave data");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLeaveData();
+  }, [searchParams]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (error || !leaveData) {
+    return <div>Error: {error || "Failed to load leave details"}</div>;
+  }
+
+  const employeeData = leaveData.employeeId || {};
+  const submittedToData = leaveData.submittedTo || {};
+
   return (
-    <div className="h-[50vh] overflow-auto">
-      <Card className="w-full h-full">
-        <CardHeader className="sticky top-0 bg-background z-10">
-          <CardTitle>View Request</CardTitle>
+    <div className="max-w-4xl mx-auto">
+      <Card>
+        <CardHeader>
+          <CardTitle>Leave Request Details</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardContent className="space-y-6">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Name</p>
-              <p className="font-medium">{request.name}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">ID</p>
-              <p className="font-medium">{request.id}</p>
+              <p className="text-sm text-muted-foreground">Employee Name</p>
+              <p className="font-medium">{employeeData.name || "N/A"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Email</p>
-              <p className="font-medium">{request.email}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Phone</p>
-              <p className="font-medium">{request.phone}</p>
+              <p className="font-medium">{employeeData.email || "N/A"}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Role</p>
-              <p className="font-medium">{request.role}</p>
+              <p className="text-sm text-muted-foreground">Job Title</p>
+              <p className="font-medium">{employeeData.jobTitle || "N/A"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Department</p>
-              <p className="font-medium">{request.department}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Team</p>
-              <p className="font-medium">{request.team}</p>
+              <p className="font-medium">{employeeData.department || "N/A"}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Duration Type</p>
-              <p className="font-medium">{request.durationType}</p>
-            </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Leave Type</p>
-              <p className="font-medium">{request.leaveType}</p>
+              <p className="font-medium">{leaveData.leaveType}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Duration Type</p>
+              <p className="font-medium">{leaveData.durationType}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Starting Date</p>
-              <p className="font-medium">{request.startingDate}</p>
+              <p className="text-sm text-muted-foreground">Start Date</p>
+              <p className="font-medium">
+                {new Date(leaveData.startDate).toLocaleDateString()}
+              </p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Ending Date</p>
-              <p className="font-medium">{request.endingDate}</p>
+              <p className="text-sm text-muted-foreground">End Date</p>
+              <p className="font-medium">
+                {new Date(leaveData.endDate).toLocaleDateString()}
+              </p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Duration</p>
-              <p className="font-medium">{request.duration}</p>
+              <p className="font-medium">{leaveData.duration} days</p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Submitted to</p>
-              <p className="font-medium">{request.submittedTo}</p>
+              <p className="text-sm text-muted-foreground">Status</p>
+              <p className="font-medium">{leaveData.status}</p>
             </div>
           </div>
 
           <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">Requested on</p>
-            <p className="font-medium">{request.requestedOn}</p>
+            <p className="text-sm text-muted-foreground">Reason</p>
+            <p className="font-medium">{leaveData.reason}</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Submitted To</p>
+              <p className="font-medium">{submittedToData.name || "N/A"}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Requested On</p>
+              <p className="font-medium">
+                {leaveData.requestedOn
+                  ? new Date(leaveData.requestedOn).toLocaleDateString()
+                  : "N/A"}
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>

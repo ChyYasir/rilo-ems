@@ -13,6 +13,7 @@ export async function createLeave(data: {
   duration: number;
   reason: string;
   submittedTo: string;
+  department: string;
   requestMessage?: string;
 }) {
   try {

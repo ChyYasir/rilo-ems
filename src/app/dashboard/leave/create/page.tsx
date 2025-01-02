@@ -1,13 +1,33 @@
-import React from "react";
-import { LeaveForm } from "@/features/leave/component/create";
+import { getServerSession } from "next-auth";
+import CreateLeave from "@/features/leave/component/create";
+import { redirect } from "next/navigation";
 
-const CreateLeavePage = () => {
+export default async function CreateLeavePage() {
+  // Cast session to include the properties we need
+  const session = (await getServerSession()) as {
+    user?: {
+      id?: string;
+      role?: string;
+      department?: string;
+      reportingManagerId?: string;
+    };
+  };
+
+  if (!session?.user) {
+    redirect("/auth/signin");
+  }
+
+  // Use session data if available, otherwise fallback to dummy values
+  const reportingManagerId =
+    session.user.reportingManagerId || "65f29b86541221f3c4c0f2a1";
+  const department = session.user.department || "Engineering";
+
   return (
-    <div className="container mx-auto py-8">
-      <h1 className="text-2xl font-bold mb-4">Leave Request</h1>
-      <LeaveForm />
+    <div className="p-6">
+      <CreateLeave
+        reportingManagerId={reportingManagerId}
+        department={department}
+      />
     </div>
   );
-};
-
-export default CreateLeavePage;
+}

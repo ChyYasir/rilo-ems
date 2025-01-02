@@ -1,5 +1,7 @@
 import { connectToDatabase } from "../utils/db";
 import Leave from "../models/leave";
+import User from "@/models/modelUser";
+import mongoose from "mongoose";
 
 // Get all leaves with pagination
 export async function getAllLeaves(page = 1, limit = 10) {
@@ -59,7 +61,18 @@ export async function getLeavesByEmployeeId(
     const skip = (page - 1) * limit;
 
     const leaves = await Leave.find({ employeeId })
-      .populate("submittedTo")
+      .populate({
+        path: "employeeId",
+        model: User,
+        select: "name email jobTitle department -_id",
+      })
+      .populate({
+        path: "submittedTo",
+        model: User,
+        select: "name -_id",
+      })
+      .select("-__v")
+      .lean()
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
@@ -68,7 +81,7 @@ export async function getLeavesByEmployeeId(
 
     return {
       success: true,
-      data: leaves,
+      data: JSON.parse(JSON.stringify(leaves)),
       pagination: {
         total,
         page,
@@ -76,6 +89,10 @@ export async function getLeavesByEmployeeId(
       },
     };
   } catch (error) {
+    console.error(
+      "Database error:",
+      error instanceof Error ? error.message : error
+    );
     return { success: false, error: "Failed to fetch employee leaves" };
   }
 }

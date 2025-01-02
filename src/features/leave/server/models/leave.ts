@@ -1,10 +1,12 @@
-import { Schema, model, models } from "mongoose";
+"use server";
+
+import mongoose, { Schema, model } from "mongoose";
 
 const leaveSchema = new Schema(
   {
     employeeId: {
       type: Schema.Types.ObjectId,
-      ref: "Employee",
+      ref: "users",
       required: true,
     },
     leaveType: {
@@ -39,24 +41,22 @@ const leaveSchema = new Schema(
       default: "Pending",
     },
     requestMessage: String,
-    approvalMessage: String,
-    rejectionMessage: String,
+    message: String,
     submittedTo: {
       type: Schema.Types.ObjectId,
-      ref: "Employee",
+      ref: "users",
       required: true,
     },
     requestedOn: {
       type: Date,
       default: Date.now,
     },
-    approvedOn: Date,
-    rejectedOn: Date,
+    checkedOn: Date,
   },
   {
     timestamps: true,
   }
 );
 
-const Leave = models.Leave || model("Leave", leaveSchema);
+const Leave = mongoose.models.Leave || model("Leave", leaveSchema);
 export default Leave;

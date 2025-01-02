@@ -2,28 +2,53 @@
 
 import Leave from "../models/leave";
 import { connectToDatabase } from "../utils/db";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import User from "@/models/modelUser";
 
 export async function updateLeaveStatus(
   leaveId: string,
   status: "Approved" | "Rejected",
-  message: string
+  message: string,
+  leaveType: string
 ) {
   try {
     await connectToDatabase();
+    const leave = await Leave.findById(leaveId);
+
+    if (!leave) {
+      return { success: false, error: "Leave not found" };
+    }
+
     const updateData = {
-      status,
-      ...(status === "Approved"
-        ? { approvalMessage: message, approvedOn: new Date() }
-        : { rejectionMessage: message, rejectedOn: new Date() }),
+      $set: {
+        status,
+        message,
+        leaveType,
+        checkedOn: new Date(),
+      },
     };
 
-    const leave = await Leave.findByIdAndUpdate(leaveId, updateData, {
+    const updatedLeave = await Leave.findByIdAndUpdate(leaveId, updateData, {
       new: true,
-    });
+    })
+      .populate({
+        path: "employeeId",
+        model: User,
+        select: "name email jobTitle department -_id",
+      })
+      .populate({
+        path: "submittedTo",
+        model: User,
+        select: "name -_id",
+      })
+      .lean();
+
     revalidatePath("/dashboard/leave");
-    return { success: true, data: leave };
+    revalidateTag(`employee-leaves-${leave.employeeId}`);
+
+    return { success: true, data: JSON.parse(JSON.stringify(updatedLeave)) };
   } catch (error) {
+    console.error("Update error:", error);
     return { success: false, error: "Failed to update leave status" };
   }
 }
