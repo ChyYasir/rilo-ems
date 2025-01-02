@@ -41,7 +41,7 @@ export default function EmployeePayroll() {
 
   const years = ["2024", "2023", "2022"]
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-  const statuses = ["paid", "unpaid"]
+  const statuses = ["paid", "pending"]
 
   const filteredEmployees = employees.filter((employee) => {
     const matchesSearch = 
@@ -76,7 +76,7 @@ export default function EmployeePayroll() {
   }
 
   const totalUnpaidPayroll = filteredEmployees
-    .filter(emp => emp.status === "unpaid")
+    .filter(emp => emp.status === "pending")
     .reduce((sum, emp) => sum + emp.totalSalary, 0)
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function EmployeePayroll() {
       console.log("hello from employee payrolls");
       try {
         const result = await getEmployeePayrolls();
-        console.log("Employee payrolls:", result);
+        // console.log("Employee payrolls:", result);
         if (result.success && result.data) {
           const formattedEmployees = result.data.map(emp => ({
             id: emp.id,
@@ -96,23 +96,24 @@ export default function EmployeePayroll() {
             totalSalary: emp.salary + (emp.benefits || 0),
             status: emp.status,
             month: months[emp.month - 1],
-            year: emp.year.toString()
+            year: emp.year.toString(),
+            payDate: emp.payDate ? format(new Date(emp.payDate), 'MMM dd, yyyy') : null
           }));
           setEmployees(formattedEmployees);
         } else {
-          toast({
-            title: "Error",
-            description: result.message || "Failed to fetch employees",
-            variant: "destructive"
-          });
+          // toast({
+          //   title: "Error",
+          //   description: result.message || "Failed to fetch employees",
+          //   variant: "destructive"
+          // });
         }
       } catch (error) {
         console.error("Error fetching employees:", error);
-        toast({
-          title: "Error",
-          description: "Failed to fetch employees",
-          variant: "destructive"
-        });
+        // toast({
+        //   title: "Error",
+        //   description: "Failed to fetch employees",
+        //   variant: "destructive"
+        // });
       } finally {
         setLoading(false);
       }
@@ -126,27 +127,27 @@ export default function EmployeePayroll() {
       console.log("Checking payroll initialization...");
       try {
         const result = await checkAndInitializePayroll();
-        console.log("Payroll check result:", result);
+        // console.log("Payroll check result:", result);
         
         if (result && result.success) {
-          toast({
-            title: "Success",
-            description: result.message || "Monthly payroll initialized successfully"
-          });
+          // toast({
+          //   title: "Success",
+          //   description: result.message || "Monthly payroll initialized successfully"
+          // });
         } else if (result && !result.success) {
-          toast({
-            title: "Error",
-            description: result.message,
-            variant: "destructive"
-          });
+          // toast({
+          //   title: "Error",
+          //   description: result.message,
+          //   variant: "destructive"
+          // });
         }
       } catch (error) {
         console.error("Payroll initialization error:", error);
-        toast({
-          title: "Error",
-          description: "Failed to initialize monthly payroll",
-          variant: "destructive"
-        });
+        // toast({
+        //   title: "Error",
+        //   description: "Failed to initialize monthly payroll",
+        //   variant: "destructive"
+        // });
       }
     }
 
@@ -165,10 +166,10 @@ export default function EmployeePayroll() {
               <p className="text-sm text-muted-foreground">{currentMonth}</p>
             </div>
             <div className="flex items-center gap-4">
-              <div className="text-right">
+              {/* <div className="text-right">
                 <p className="text-sm text-muted-foreground">Total Unpaid Payroll</p>
                 <p className="text-xl font-bold">{formatCurrency(totalUnpaidPayroll)}</p>
-              </div>
+              </div> */}
               <Button 
                 className="flex items-center gap-2" 
                 onClick={() => router.push('/dashboard/payroll/employeepayroll/runpayroll')}
@@ -239,7 +240,7 @@ export default function EmployeePayroll() {
               </TableHeader>
               <TableBody>
                 {currentEmployees.map((employee) => (
-                  <TableRow key={employee.id}>
+                  <TableRow key={employee.id || `${employee.name}-${employee.jobTitle}`}>
                     <TableCell className="font-medium">{employee.id}</TableCell>
                     <TableCell>{employee.name}</TableCell>
                     <TableCell>{employee.jobTitle}</TableCell>

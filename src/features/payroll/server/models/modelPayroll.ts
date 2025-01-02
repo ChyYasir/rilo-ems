@@ -1,6 +1,16 @@
 // models/modelPayroll.ts
 import mongoose from 'mongoose';
 
+export interface DbEmployee {
+  _id: any;
+  employeeId: string;
+  name: string;
+  email: string;
+  jobTitle: string;
+  salary: number;
+  benefits: number;
+}
+
 const payrollSchema = new mongoose.Schema({
   employeeId: { 
     type: String, 

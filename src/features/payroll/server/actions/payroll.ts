@@ -2,7 +2,7 @@
 "use server";
 
 import { getServerSession } from "next-auth";
-import { authConfig } from "@/features/auth/config/auth.config";
+import { authConfig } from "@/auth.config";
 import { ApiError } from "@/lib/exceptions/api-error";
 import { ApiResponse } from "@/lib/api/api-response";
 import connectDB from "@/lib/db";
@@ -11,6 +11,7 @@ import { CreatePayrollData, PayrollResponse, UpdatePayrollData } from "@/feature
 import User from "@/models/modelUser";
 import bcrypt from "bcryptjs";
 import { Types } from 'mongoose';
+import { format } from 'date-fns';
 
 
 // Add proper type for query
@@ -21,7 +22,10 @@ interface PayrollQuery {
 
 interface EmployeeDocument {
   _id: any;
+  employeeId: string;
   name: string;
+  email: string;
+  jobTitle: string;
   salary: number;
   benefits: number;
   active: boolean;
@@ -29,14 +33,20 @@ interface EmployeeDocument {
 
 interface PayrollDocument {
   _id: any;
-  employeeId: any;
-  month: number;
-  year: number;
-  amount: number;
+  employeeId: string;
+  name?: string;
+  email?: string;
+  jobTitle?: string;
+  salary?: number;
+  benefits?: number;
   status: string;
   payDate: Date;
+  amount: number;
+  month: number;
+  year: number;
   createdAt: Date;
   updatedAt: Date;
+  aId: string;
 }
 
 interface DbEmployee {
@@ -47,93 +57,10 @@ interface DbEmployee {
   jobTitle: string;
   salary: number;
   benefits: number;
+  aId: string;
 }
 
-// Create new payroll record
-export async function createPayroll(
-  data: CreatePayrollData
-): Promise<ApiResponse<PayrollResponse>> {
-  try {
-    await connectDB();
 
-    const session = await getServerSession(authConfig);
-    if (!session || !['hr', 'admin'].includes(session.user.role)) {
-      throw new ApiError(401, "Unauthorized");
-    }
-
-    const payroll = await Payroll.create(data);
-
-    return ApiResponse.success(
-      {
-        id: payroll._id.toString(),
-        employeeId: payroll.employeeId.toString(),
-        month: payroll.month,
-        year: payroll.year,
-        amount: payroll.amount,
-        status: payroll.status,
-        payDate: payroll.payDate.toISOString(),
-        createdAt: payroll.createdAt.toISOString(),
-        updatedAt: payroll.updatedAt.toISOString(),
-      },
-      "Payroll created successfully"
-    );
-  } catch (error: any) {
-    if (error instanceof ApiError) throw error;
-    if (error?.code === 11000) {
-      throw new ApiError(400, "Payroll record already exists for this month and year");
-    }
-    throw new ApiError(500, "Failed to create payroll");
-  }
-}
-
-// Get all payrolls with optional filtering
-export async function getPayrolls(
-  employeeId?: string,
-  year?: number
-): Promise<ApiResponse<PayrollResponse[]>> {
-  try {
-    await connectDB();
-
-    const session = await getServerSession(authConfig);
-    if (!session) {
-      throw new ApiError(401, "Unauthorized");
-    }
-
-    const query: PayrollQuery = {};
-    
-    if (session.user.role === 'employee') {
-      query.employeeId = session.user.id;
-    } else if (employeeId) {
-      query.employeeId = employeeId;
-    }
-    
-    if (year) {
-      query.year = year;
-    }
-
-    const payrolls = await Payroll.find(query).sort({ year: -1, month: -1 });
-
-    return ApiResponse.success(
-      payrolls.map(payroll => ({
-        id: payroll._id.toString(),
-        employeeId: payroll.employeeId.toString(),
-        month: payroll.month,
-        year: payroll.year,
-        amount: payroll.amount,
-        status: payroll.status,
-        payDate: payroll.payDate.toISOString(),
-        createdAt: payroll.createdAt.toISOString(),
-        updatedAt: payroll.updatedAt.toISOString(),
-      })),
-      "Payrolls retrieved successfully"
-    );
-  } catch (error: any) {
-    if (error instanceof ApiError) throw error;
-    throw new ApiError(500, "Failed to retrieve payrolls");
-  }
-}
-
-// Update payroll status
 export async function updatePayrollStatus(
   payrollId: string,
   data: UpdatePayrollData
@@ -285,11 +212,15 @@ export async function initializeMonthlyPayroll(): Promise<ApiResponse<PayrollRes
     }
 
     // Get all active employees from User model with role "employee"
-    let employees = await User.find({ });
-    console.log("employees", employees);
+    let employees = await User.find({ role: "employee", active: true })
+      .select('employeeId name email jobTitle salary benefits active')
+      .lean() as unknown as EmployeeDocument[];
+    // console.log("employees", employees);
     if (!employees.length) {
       await createSampleEmployees();
-      employees = await User.find({ role: "employee", active: true });
+      employees = await User.find({ role: "employee", active: true })
+        .select('employeeId name email jobTitle salary benefits active')
+        .lean() as unknown as EmployeeDocument[];
     }
 
     const currentDate = new Date();
@@ -306,7 +237,8 @@ export async function initializeMonthlyPayroll(): Promise<ApiResponse<PayrollRes
           filter: {
             employeeId: employee._id,
             month: currentMonth,
-            year: currentYear
+            year: currentYear,
+            
           },
           update: {
             $setOnInsert: {
@@ -315,7 +247,8 @@ export async function initializeMonthlyPayroll(): Promise<ApiResponse<PayrollRes
               year: currentYear,
               amount: totalAmount,
               status: 'pending',
-              payDate: null
+              payDate: null,
+             
             }
           },
           upsert: true
@@ -461,23 +394,18 @@ export async function getPendingPayrolls() {
       return { success: false, message: "Unauthorized" };
     }
 
-    // First get pending payrolls
-    const pendingPayrolls = await Payroll.find({ status: "pending" }).lean();
-    
-    // Get all employee IDs from pending payrolls
-    const employeeIds = pendingPayrolls.map(p => p.employeeId);
+    // Fetch all payrolls with status unpaid
+    const unpaidPayrolls = await Payroll.find({ status: "pending" }).lean();
+    console.log("unpaidPayrolls", unpaidPayrolls);
+    // Get all employee IDs from unpaid payrolls
+    const employeeIds = unpaidPayrolls.map(p => p.employeeId);
 
-    console.log("employeeIds", employeeIds);
-    
     // Fetch employees and assert type
     const employees = (await User.find({ 
       _id: { $in: employeeIds },
     }).select('employeeId name jobTitle salary benefits').lean()) as unknown as DbEmployee[];
 
-    console.log("employees", employees);
-
-
-    const payrollsWithEmployees = pendingPayrolls.map(payroll => {
+    const payrollsWithEmployees = unpaidPayrolls.map(payroll => {
       const typedPayroll = payroll as unknown as PayrollDocument;
       const employee = employees.find(emp => 
         emp._id.toString() === typedPayroll.employeeId.toString()
@@ -493,7 +421,8 @@ export async function getPendingPayrolls() {
         totalSalary: typedPayroll.amount || 0,
         payrollId: (typedPayroll._id as unknown as string),
         status: typedPayroll.status,
-        payDate: typedPayroll.payDate || new Date()
+        payDate: typedPayroll.payDate || new Date(),
+        unpaidMonth: `${typedPayroll.month}/${typedPayroll.year}` // Add unpaid month
       };
     });
 
@@ -510,6 +439,7 @@ export async function getPendingPayrolls() {
         payrollId: payroll.payrollId.toString(),
         status: payroll.status,
         payDate: payroll.payDate ? payroll.payDate.toISOString() : null,
+        unpaidMonth: payroll.unpaidMonth // Include unpaid month
       })),
       message: "Pending payrolls retrieved successfully"
     };
@@ -524,7 +454,7 @@ export async function getPendingPayrolls() {
   }
 }
 
-export async function updatePayrolls(payrollIds: string[]) {
+export async function updatePayrolls(payrollUpdates: { payrollId: string, payDate: Date }[]) {
   try {
     await connectDB();
     
@@ -533,10 +463,12 @@ export async function updatePayrolls(payrollIds: string[]) {
       return { success: false, message: "Unauthorized" };
     }
 
-    await Payroll.updateMany(
-      { _id: { $in: payrollIds } },
-      { $set: { status: 'paid', payDate: new Date() } }
-    );
+    for (const update of payrollUpdates) {
+      await Payroll.findByIdAndUpdate(
+        update.payrollId,
+        { $set: { payDate: update.payDate, status: 'paid' } }
+      );
+    }
 
     return {
       success: true,
@@ -584,5 +516,58 @@ export async function updatePayDate(payrollId: string, newDate: Date) {
     };
   }
 }
-  
+
+export async function getPaymentHistory() {
+  try {
+    await connectDB();
+
+    const session = await getServerSession(authConfig);
+    if (!session) {
+      return { success: false, message: "Unauthorized" };
+    }
+    const userId = session.user.id;
+
+    // First get the employee record to get their employeeId
+    const employee = await User.findById(userId).lean() as unknown as EmployeeDocument | null;
+    if (!employee) {
+      return { success: false, message: "Employee not found", data: [] };
+    }
+
+    // Use employee._id to find payrolls since that's what was used when creating payrolls
+    const payrolls = await Payroll.find({ employeeId: employee._id }).lean();
+
+    const payrollData = payrolls.map((payroll) => {
+      const typedPayroll = payroll as unknown as PayrollDocument;
+      
+      return {
+        id: typedPayroll._id.toString(),
+        employeeId: employee.employeeId || employee._id.toString(), // Use employeeId from employee record
+        name: employee.name || '',
+        email: employee.email || '',
+        jobTitle: employee.jobTitle || '',
+        salary: employee.salary || 0,
+        benefits: employee.benefits || 0,
+        amount: typedPayroll.amount || 0,
+        status: typedPayroll.status,
+        month: typedPayroll.month,
+        year: typedPayroll.year,
+        payDate: typedPayroll.payDate ? typedPayroll.payDate.toISOString() : null,
+      };
+    });
+
+    return {
+      success: true,
+      data: payrollData,
+      message: "Payroll history retrieved successfully",
+    };
+  } catch (error) {
+    console.error("Error fetching payroll history:", error);
+    return {
+      success: false,
+      message: "Failed to fetch payroll history",
+      data: [],
+    };
+  }
+}
+
   

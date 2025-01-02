@@ -20,6 +20,8 @@ import { Calendar } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 import { format } from "date-fns"
+import DatePicker from "@/components/ui/date-packer";
+import { newDate } from "react-datepicker/dist/date_utils"
 
 interface Employee {
   id: string
@@ -32,6 +34,7 @@ interface Employee {
   payrollId: string
   status: string
   payDate: Date
+  unpaidMonth: string
 }
 
 export default function RunPayroll() {
@@ -51,15 +54,22 @@ export default function RunPayroll() {
   useEffect(() => {
     async function fetchPendingPayrolls() {
       try {
+        console.log("fetching pending payrolls");
         const result = await getPendingPayrolls();
+        console.log("result", result);
         if (result.success && result.data) {
-          const uniqueEmployees = Array.from(new Map(result.data.map(employee => [employee.id, employee])).values());
-          setEmployees(uniqueEmployees.map(employee => ({
+          setEmployees(result.data.map(employee => ({
             ...employee,
             employeeId: employee.employeeId,
             name: employee.name,
             jobTitle: employee.jobTitle,
+            baseSalary: employee.baseSalary,
+            benefit: employee.benefit,
+            totalSalary: employee.totalSalary,
+            payrollId: employee.payrollId,
+            status: employee.status,
             payDate: employee.payDate ? new Date(employee.payDate) : new Date(),
+            unpaidMonth: employee.unpaidMonth
           })));
         } else {
           setEmployees([]);
@@ -86,10 +96,10 @@ export default function RunPayroll() {
   }, [toast]);
 
   const handleSelectAll = () => {
-    if (selectedEmployees.length === employees.length) {
+    if (selectedEmployees.length === filteredEmployees.length) {
       setSelectedEmployees([])
     } else {
-      setSelectedEmployees([...employees])
+      setSelectedEmployees([...filteredEmployees])
     }
   }
 
@@ -121,9 +131,13 @@ export default function RunPayroll() {
         return;
       }
 
-      const payrollIds = selectedEmployees.map(emp => emp.payrollId);
-      const result = await updatePayrolls(payrollIds);
-      
+      const payrollUpdates = selectedEmployees.map(emp => ({
+        payrollId: emp.payrollId,
+        payDate: emp.payDate,
+      }));
+
+      const result = await updatePayrolls(payrollUpdates);
+
       if (result.success) {
         toast({
           title: "Success",
@@ -132,12 +146,16 @@ export default function RunPayroll() {
         // Refresh the list after update
         const updatedResult = await getPendingPayrolls();
         if (updatedResult.success && updatedResult.data) {
-          const uniqueEmployees = Array.from(new Map(updatedResult.data.map(employee => [employee.id, employee])).values());
-          setEmployees(uniqueEmployees.map(employee => ({
+          setEmployees(updatedResult.data.map(employee => ({
             ...employee,
             employeeId: employee.employeeId,
             name: employee.name,
             jobTitle: employee.jobTitle,
+            baseSalary: employee.baseSalary,
+            benefit: employee.benefit,
+            totalSalary: employee.totalSalary,
+            payrollId: employee.payrollId,
+            status: employee.status,
             payDate: employee.payDate ? new Date(employee.payDate) : new Date(),
           })));
           setSelectedEmployees([]);
@@ -159,6 +177,37 @@ export default function RunPayroll() {
     }
   };
 
+  const handleDateChange = (employeeId: string, newDate: Date | null) => {
+    if (!newDate) return;
+
+    setEmployees(prevEmployees =>
+      prevEmployees.map(employee =>
+        employee.id === employeeId
+          ? { ...employee, payDate: newDate }
+          : employee
+      )
+    );
+  };
+
+  const filteredEmployees = employees.filter(employee => {
+    // Search filter
+    const searchLower = searchQuery.toLowerCase()
+    const matchesSearch = searchQuery === '' ||
+      employee.employeeId.toLowerCase().includes(searchLower) ||
+      employee.name.toLowerCase().includes(searchLower) ||
+      employee.jobTitle.toLowerCase().includes(searchLower)
+
+    // Year and month filter
+    const payDate = new Date(employee.payDate)
+    const employeeYear = payDate.getFullYear().toString()
+    const employeeMonth = months[payDate.getMonth()]
+    
+    const matchesYear = selectedYear === 'all' || employeeYear === selectedYear
+    const matchesMonth = selectedMonth === 'all' || employeeMonth === selectedMonth
+
+    return matchesSearch && matchesYear && matchesMonth
+  })
+
   return (
     <div className="w-full max-w-6xl mx-auto p-4 space-y-4">
       {loading ? (
@@ -167,7 +216,7 @@ export default function RunPayroll() {
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold">Run Payroll</h1>
           <Button onClick={handleSelectAll}>
-            {selectedEmployees.length === employees.length ? "Deselect All" : "Select All"}
+            {selectedEmployees.length === filteredEmployees.length ? "Deselect All" : "Select All"}
           </Button>
         </div>
       )}
@@ -229,10 +278,11 @@ export default function RunPayroll() {
               <TableHead className="text-right">Benefit</TableHead>
               <TableHead className="text-right">Total Salary</TableHead>
               <TableHead className="text-center">Pay Date</TableHead>
+              <TableHead className="text-center">Unpaid Month</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {employees.map((employee) => (
+            {filteredEmployees.map((employee) => (
               <TableRow key={employee.payrollId}>
                 <TableCell>
                   <Checkbox
@@ -247,50 +297,12 @@ export default function RunPayroll() {
                 <TableCell className="text-right">{formatCurrency(employee.benefit)}</TableCell>
                 <TableCell className="text-right">{formatCurrency(employee.totalSalary)}</TableCell>
                 <TableCell className="text-center">
-                  <div className="flex items-center justify-center gap-2">
-                    {format(new Date(employee.payDate), 'MMM dd, yyyy')}
-                    <Popover>
-                      <PopoverTrigger>
-                        <Calendar className="h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground" />
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0">
-                        <CalendarComponent
-                          mode="single"
-                          selected={new Date(employee.payDate)}
-                          onSelect={async (date) => {
-                            if (date) {
-                              const result = await updatePayDate(employee.payrollId, date);
-                              if (result.success) {
-                                // Refresh the list
-                                const updatedResult = await getPendingPayrolls();
-                                if (updatedResult.success && updatedResult.data) {
-                                  const uniqueEmployees = Array.from(new Map(updatedResult.data.map(employee => [employee.id, employee])).values());
-                                  setEmployees(uniqueEmployees.map(employee => ({
-                                    ...employee,
-                                    employeeId: employee.employeeId,
-                                    name: employee.name,
-                                    jobTitle: employee.jobTitle,
-                                    payDate: employee.payDate ? new Date(employee.payDate) : new Date(),
-                                  })));
-                                }
-                                toast({
-                                  title: "Success",
-                                  description: "Pay date updated successfully"
-                                });
-                              } else {
-                                toast({
-                                  title: "Error",
-                                  description: result.message,
-                                  variant: "destructive"
-                                });
-                              }
-                            }
-                          }}
-                        />
-                      </PopoverContent>
-                    </Popover>
-                  </div>
+                  <DatePicker
+                    selected={employee.payDate ? new Date(employee.payDate) : null}
+                    onChange={(date: Date | null) => handleDateChange(employee.id, date)}
+                  />
                 </TableCell>
+                <TableCell className="text-center">{employee.unpaidMonth}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -299,7 +311,9 @@ export default function RunPayroll() {
 
       <div className="flex justify-between items-center">
         <div>
-          <p className="text-sm text-muted-foreground">Selected: {selectedEmployees.length} employees</p>
+          <p className="text-sm text-muted-foreground">
+            Selected: {selectedEmployees.length} of {filteredEmployees.length} filtered employees ({employees.length} total)
+          </p>
           <p className="text-lg font-semibold">Total Amount: {formatCurrency(totalSelectedAmount)}</p>
         </div>
         <Button onClick={handleSubmitPayroll} disabled={selectedEmployees.length === 0}>
