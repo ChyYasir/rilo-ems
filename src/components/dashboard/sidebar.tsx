@@ -84,6 +84,11 @@ const routes = {
       ],
     },
     {
+      title: "Calendar",
+      href: "/dashboard/calendar",
+      icon: Calendar,
+    },
+    {
       title: "Leave",
       icon: FileText,
       children: [
