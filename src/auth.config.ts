@@ -1,56 +1,50 @@
+import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { login } from "@/features/auth/server/actions/actionAuth";
-import { ApiError } from "@/lib/exceptions/api-error";
+import { User } from "./features/settings/server/db/models/personalInfo";
+import bcrypt from "bcryptjs";
 
-if (!process.env.NEXTAUTH_SECRET) {
-  throw new Error("Please provide NEXTAUTH_SECRET environment variable");
-}
-
-export const authConfig = {
+export const authConfig: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: "credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
-
+      credentials: {},
+      async authorize(credentials: any) {
         try {
-          const user = await login(credentials.email, credentials.password);
-          console.log({ user });
-          return user;
+          const user = await User.findOne({ email: credentials.email });
+          if (!user) return null;
+          
+          const isValid = await bcrypt.compare(credentials.password, user.password);
+          if (!isValid) return null;
+
+          return {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+          };
         } catch (error) {
-          throw new ApiError(401, "Invalid credentials");
+          return null;
         }
       },
     }),
   ],
   callbacks: {
     async jwt({ token, user }) {
-      if (user) {
-        token.role = user.role;
-        token.id = user.id;
-      }
-      console.log({ token });
+      if (user) token.role = user.role;
       return token;
     },
     async session({ session, token }) {
-      if (session.user) {
-        session.user.role = token.role as string;
-        session.user.id = token.id as string;
+      if (session?.user) {
+        session.user.role = token.role;
       }
-      console.log({ session });
       return session;
     },
   },
   pages: {
-    signIn: "/login",
+    signIn: "/auth/signin",
   },
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   secret: process.env.NEXTAUTH_SECRET,
 };

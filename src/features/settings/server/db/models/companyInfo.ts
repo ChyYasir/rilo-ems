@@ -1,15 +1,15 @@
-import { Schema, model, models } from 'mongoose';
+import mongoose from "mongoose";
 
-const CompanySchema = new Schema({
+const companySchema = new mongoose.Schema({
   name: {
     type: String,
     default: "RILO IT&SOFTWARE LTD",
-    immutable: true
+    required: true
   },
   email: {
     type: String,
     default: "it@rilogroup.com",
-    immutable: true
+    required: true
   },
   faxNo: {
     type: String,
@@ -23,6 +23,8 @@ const CompanySchema = new Schema({
     type: String,
     default: ""
   }
+}, { 
+  timestamps: true
 });
 
-export const CompanyInfo = models.CompanyInfo || model('CompanyInfo', CompanySchema); 
+export const Company = mongoose.models.Company || mongoose.model("Company", companySchema); 

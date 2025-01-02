@@ -1,9 +1,9 @@
 'use server'
 
 import { getServerSession } from "next-auth";
-import { authConfig } from "@/features/auth/config/auth.config";
+import { authConfig } from "@/auth.config";
 import connectDB from '@/lib/db';
-import { User } from '../models/personalInfo';
+import { User } from '../db/models/personalInfo';
 import { revalidatePath } from 'next/cache';
 
 interface UpdatePersonalInfoParams {
@@ -38,8 +38,6 @@ function serializeUser(user: any) {
       relationship: user.emergencyContact?.relationship || '',
       phone: user.emergencyContact?.phone || '',
     },
-    createdAt: user.createdAt ? user.createdAt.toISOString() : '',
-    updatedAt: user.updatedAt ? user.updatedAt.toISOString() : '',
   };
 }
 

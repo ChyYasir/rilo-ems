@@ -1,10 +1,10 @@
 "use server";
 
-import { connectToDB } from "@/lib/mongoose";
-import { CompanyInfo } from "../models/companyInfo";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { Document } from 'mongoose';
+import { authConfig } from "@/auth.config";
+import connectDB from '@/lib/db';
+import { Company } from '../db/models/companyInfo';
+import { revalidatePath } from 'next/cache';
 
 interface ICompanyInfo {
   name: string;
@@ -14,35 +14,33 @@ interface ICompanyInfo {
   tin: string;
 }
 
-interface CompanyDocument extends Document {
-  name: string;
-  email: string;
-  faxNo: string;
-  bin: string;
-  tin: string;
+function serializeCompany(company: any) {
+  return {
+    name: company?.name || "RILO IT&SOFTWARE LTD",
+    email: company?.email || "it@rilogroup.com",
+    faxNo: company?.faxNo || "",
+    bin: company?.bin || "",
+    tin: company?.tin || ""
+  };
 }
 
-const serializeCompany = (company: CompanyDocument | null): ICompanyInfo => ({
-  name: company?.name || "RILO IT&SOFTWARE LTD",
-  email: company?.email || "it@rilogroup.com",
-  faxNo: company?.faxNo || "",
-  bin: company?.bin || "",
-  tin: company?.tin || ""
-});
-
-export async function getCompanyInfo(): Promise<ICompanyInfo> {
+export async function getCompanyInfo() {
   try {
-    await connectToDB();
-    const session = await getServerSession(authOptions);
+    await connectDB();
+    const session = await getServerSession(authConfig);
 
     if (!session) {
       throw new Error("Unauthorized");
     }
 
-    let company = await CompanyInfo.findOne();
-    
+    const company = await Company.findOne().select('-__v').lean();
+
     if (!company) {
-      company = await CompanyInfo.create({});
+      const newCompany = await Company.create({
+        name: "RILO IT&SOFTWARE LTD",
+        email: "it@rilogroup.com"
+      });
+      return serializeCompany(newCompany);
     }
 
     return serializeCompany(company);
@@ -52,10 +50,10 @@ export async function getCompanyInfo(): Promise<ICompanyInfo> {
   }
 }
 
-export async function updateCompanyInfo(data: Partial<ICompanyInfo>): Promise<ICompanyInfo> {
+export async function updateCompanyInfo(data: Partial<ICompanyInfo>) {
   try {
-    await connectToDB();
-    const session = await getServerSession(authOptions);
+    await connectDB();
+    const session = await getServerSession(authConfig);
 
     if (!session?.user?.role) {
       throw new Error("Unauthorized");
@@ -65,18 +63,22 @@ export async function updateCompanyInfo(data: Partial<ICompanyInfo>): Promise<IC
       throw new Error("Unauthorized: Only admins can update company information");
     }
 
-    let company = await CompanyInfo.findOne();
-    
+    const company = await Company.findOneAndUpdate(
+      {},
+      { $set: data },
+      { 
+        new: true,
+        upsert: true,
+        setDefaultsOnInsert: true,
+        runValidators: true
+      }
+    ).select('-__v').lean();
+
     if (!company) {
-      company = await CompanyInfo.create({});
+      throw new Error("Failed to update company information");
     }
 
-    // Only update allowed fields
-    if (data.faxNo !== undefined) company.faxNo = data.faxNo;
-    if (data.bin !== undefined) company.bin = data.bin;
-    if (data.tin !== undefined) company.tin = data.tin;
-
-    await company.save();
+    revalidatePath('/dashboard/settings/company');
     return serializeCompany(company);
   } catch (error) {
     console.error("Error in updateCompanyInfo:", error);

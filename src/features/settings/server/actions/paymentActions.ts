@@ -1,9 +1,9 @@
 'use server'
 
 import { getServerSession } from "next-auth";
-import { authConfig } from "@/features/auth/config/auth.config";
+import { authConfig } from "@/auth.config";
 import connectDB from '@/lib/db';
-import { Payment } from '../models/paymentInfo';
+import { Payment } from '../db/models/paymentInfo';
 import { revalidatePath } from 'next/cache';
 
 interface PaymentData {

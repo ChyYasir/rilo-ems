@@ -24,7 +24,7 @@ export function Navbar({ user }: { user: { name: string; image?: string } }) {
           <span className="text-xl font-bold">LOGO</span>
         </div>
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" onClick={() => window.location.href = '/dashboard/settings'}>
             <Settings className="h-5 w-5" />
           </Button>
           <DropdownMenu>

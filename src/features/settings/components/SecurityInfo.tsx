@@ -6,7 +6,6 @@ import { changePassword } from '../server/actions/securityActions';
 import { toast } from 'sonner';
 
 export default function SecurityInfo() {
-  // State variables for the input fields
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -27,15 +26,19 @@ export default function SecurityInfo() {
 
     setIsLoading(true);
     try {
-      await changePassword({
+      const response = await changePassword({
         currentPassword,
         newPassword,
       });
-      toast.success("Password changed successfully");
-      // Reset form
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmNewPassword('');
+
+      if (response.success) {
+        toast.success("Password changed successfully");
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmNewPassword('');
+      } else {
+        toast.error("Failed to change password");
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to change password");
     } finally {
@@ -44,70 +47,62 @@ export default function SecurityInfo() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div className="flex items-center justify-between w-full p-4 bg-white border-b border-gray-200">
-        <div className="text-lg font-semibold">Security Information</div>
+    <form onSubmit={handleSubmit} className="max-w-md mx-auto mt-8 p-6 bg-white shadow-lg rounded-lg">
+      <h2 className="text-xl font-bold mb-6 text-center">Change Password</h2>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+        <Input
+          type="password"
+          placeholder="Enter current password"
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          required
+        />
       </div>
 
-      <div className="p-4">
-        {/* Current Password */}
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
-          <Input
-            type="password"
-            placeholder="Enter current password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            required
-          />
-        </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+        <Input
+          type="password"
+          placeholder="Enter new password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          required
+          minLength={8}
+        />
+      </div>
 
-        {/* New Password */}
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">New Password</label>
-          <Input
-            type="password"
-            placeholder="Enter new password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-            minLength={8}
-          />
-        </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
+        <Input
+          type="password"
+          placeholder="Confirm new password"
+          value={confirmNewPassword}
+          onChange={(e) => setConfirmNewPassword(e.target.value)}
+          required
+        />
+      </div>
 
-        {/* Confirm New Password */}
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
-          <Input
-            type="password"
-            placeholder="Confirm new password"
-            value={confirmNewPassword}
-            onChange={(e) => setConfirmNewPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        {/* Save and Cancel Buttons */}
-        <div className="flex space-x-4">
-          <Button
-            type="submit"
-            className="bg-primary text-white"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Saving...' : 'Save Changes'}
-          </Button>
-          <Button
-            type="button"
-            className="bg-gray-300 text-gray-700"
-            onClick={() => {
-              setCurrentPassword('');
-              setNewPassword('');
-              setConfirmNewPassword('');
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
+      <div className="flex justify-end space-x-4">
+        <Button
+          type="submit"
+          className="bg-primary text-white"
+          disabled={isLoading}
+        >
+          {isLoading ? 'Saving...' : 'Save Changes'}
+        </Button>
+        <Button
+          type="button"
+          className="bg-gray-300 text-gray-700"
+          onClick={() => {
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmNewPassword('');
+          }}
+        >
+          Cancel
+        </Button>
       </div>
     </form>
   );

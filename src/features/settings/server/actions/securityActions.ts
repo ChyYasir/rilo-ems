@@ -2,8 +2,10 @@
 
 import { hash, compare } from 'bcryptjs';
 import connectDB from '@/lib/db';
-import { User } from '../models/securityInfo';
+import { User } from '../db/models/securityInfo';
 import { revalidatePath } from 'next/cache';
+import { getServerSession } from "next-auth";
+import { authConfig } from "@/auth.config";
 
 interface ChangePasswordParams {
   currentPassword: string;
@@ -12,7 +14,7 @@ interface ChangePasswordParams {
 
 export async function changePassword({ currentPassword, newPassword }: ChangePasswordParams) {
   try {
-    const session = await auth();
+    const session = await getServerSession(authConfig);
     if (!session?.user?.email) {
       throw new Error('Not authenticated');
     }
