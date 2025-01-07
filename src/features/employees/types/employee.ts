@@ -16,6 +16,16 @@ export type Department =
   | "HR"
   | "Operations";
 export type EmploymentStatus = "Full-Time" | "Part-Time";
+export type Gender = "Male" | "Female" | "Other";
+export type BloodGroup =
+  | "A+"
+  | "A-"
+  | "B+"
+  | "B-"
+  | "AB+"
+  | "AB-"
+  | "O+"
+  | "O-";
 
 export interface Employee {
   id: string;
@@ -25,10 +35,10 @@ export interface Employee {
   department: string;
   team: string;
   jobTitle: string;
-  joiningDate: Date;
-  currency: Currency;
+  joiningDate: string | Date;
+  currency: string;
   baseSalary: number;
-  benefit: number;
+  benefits: number;
   totalSalary: number;
   employmentStatus: EmploymentStatus;
   reportingManagerId: string;
@@ -45,6 +55,8 @@ export interface Employee {
   branch?: string;
   tiin?: string;
   photo?: string;
+  gender?: Gender;
+  bloodGroup?: BloodGroup;
 }
 
 export interface EmployeeTableFilters {

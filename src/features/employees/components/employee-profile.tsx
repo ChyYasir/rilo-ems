@@ -4,7 +4,24 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Employee } from "../types/employee";
 import { EditEmploymentInfoModal } from "./edit-employment-info-modal";
-import { Pencil } from "lucide-react";
+import {
+  Pencil,
+  Mail,
+  Phone,
+  Calendar,
+  Droplet,
+  DollarSign,
+  Wallet,
+  Gift,
+  CircleDollarSign,
+  UserCircle,
+  Building2,
+  Users,
+  Briefcase,
+  CalendarDays,
+  BadgeCheck,
+  Hash,
+} from "lucide-react";
 
 interface EmployeeProfileProps {
   employee: Employee;
@@ -15,211 +32,185 @@ export function EmployeeProfile({ employee, onUpdate }: EmployeeProfileProps) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   return (
-    <div className="space-y-8 p-6">
-      <h1 className="text-2xl font-bold">Employee Profile</h1>
+    <div className="max-w-6xl mx-auto p-6">
+      <h1 className="text-2xl font-bold mb-8">Employee Profile</h1>
 
-      {/* Personal Information */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Personal Information</h2>
-        </div>
-        <div className="rounded-lg border p-6">
-          <div className="grid grid-cols-3 gap-6">
-            <div className="col-span-2">
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">
-                      Name
-                    </label>
-                    <p className="mt-1">{employee.name}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">
-                      ID
-                    </label>
-                    <p className="mt-1">{employee.id}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">
-                      Email
-                    </label>
-                    <p className="mt-1">{employee.email}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">
-                      Emergency Contact
-                    </label>
-                    <p className="mt-1">
-                      {employee.emergencyContact || "Not provided"}
-                    </p>
-                  </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Basic Information Card */}
+        <div className="bg-white rounded-lg border p-6">
+          <h2 className="text-lg font-semibold mb-6">Basic Information</h2>
+
+          <div className="flex flex-col items-center mb-8">
+            <div className="w-32 h-32 rounded-full bg-gray-100 mb-4 overflow-hidden">
+              {employee.photo ? (
+                <img
+                  src={employee.photo}
+                  alt={`${employee.name}'s photo`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <UserCircle className="w-20 h-20 text-gray-400" />
                 </div>
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">
-                      Phone
-                    </label>
-                    <p className="mt-1">{employee.phone}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">
-                      Present Address
-                    </label>
-                    <p className="mt-1">
-                      {employee.presentAddress || "Not provided"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">
-                      Permanent Address
-                    </label>
-                    <p className="mt-1">
-                      {employee.permanentAddress || "Not provided"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">
-                      Gender
-                    </label>
-                    <p className="mt-1">{employee.gender || "Not provided"}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-6">
-                <div>
-                  <label className="text-sm font-medium text-gray-500">
-                    Date of Birth
-                  </label>
-                  <p className="mt-1">{employee.dob || "Not provided"}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">
-                    Blood Group
-                  </label>
-                  <p className="mt-1">
-                    {employee.bloodGroup || "Not provided"}
-                  </p>
-                </div>
+              )}
+            </div>
+            <h3 className="text-xl font-medium">{employee.name}</h3>
+            <p className="text-gray-500 text-sm">ID: {employee.id}</p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Mail className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-gray-600">Email</p>
+                <p className="text-gray-900">{employee.email}</p>
               </div>
             </div>
-            <div className="flex flex-col items-center justify-start">
-              <div className="relative h-48 w-48 overflow-hidden rounded-lg border bg-gray-100">
-                {employee.photo ? (
-                  <img
-                    src={employee.photo}
-                    alt={`${employee.name}'s photo`}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-gray-400">
-                    No photo available
-                  </div>
-                )}
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Phone className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-gray-600">Phone</p>
+                <p className="text-gray-900">{employee.phone}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Calendar className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-gray-600">
+                  Date of Birth
+                </p>
+                <p className="text-gray-900">
+                  {employee.dob || "Not provided"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Droplet className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-gray-600">Blood Group</p>
+                <p className="text-gray-900">
+                  {employee.bloodGroup || "Not provided"}
+                </p>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Employment Information */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Employment Information</h2>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsEditModalOpen(true)}
-          >
-            <Pencil className="mr-2 h-4 w-4" />
-            Edit
-          </Button>
-        </div>
-        <div className="rounded-lg border p-6">
-          <div className="grid grid-cols-2 gap-6">
-            <div className="space-y-4">
+        {/* Employment Details Card */}
+        <div className="bg-white rounded-lg border p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-semibold">Employment Details</h2>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsEditModalOpen(true)}
+            >
+              <Pencil className="w-4 h-4 mr-2" />
+              Edit
+            </Button>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Building2 className="w-5 h-5 text-gray-500 mt-0.5" />
               <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Employee ID
-                </label>
-                <p className="mt-1">{employee.id}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Department
-                </label>
-                <p className="mt-1">{employee.department}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Team
-                </label>
-                <p className="mt-1">{employee.team}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Job Title
-                </label>
-                <p className="mt-1">{employee.jobTitle}</p>
+                <p className="text-sm font-medium text-gray-600">Department</p>
+                <p className="text-gray-900">{employee.department}</p>
               </div>
             </div>
-            <div className="space-y-4">
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Users className="w-5 h-5 text-gray-500 mt-0.5" />
               <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Date of Joining
-                </label>
-                <p className="mt-1">
+                <p className="text-sm font-medium text-gray-600">Team</p>
+                <p className="text-gray-900">{employee.team}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Briefcase className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-gray-600">Job Title</p>
+                <p className="text-gray-900">{employee.jobTitle}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <CalendarDays className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-gray-600">
+                  Joining Date
+                </p>
+                <p className="text-gray-900">
                   {new Date(employee.joiningDate).toLocaleDateString()}
                 </p>
               </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <BadgeCheck className="w-5 h-5 text-gray-500 mt-0.5" />
               <div>
-                <label className="text-sm font-medium text-gray-500">
+                <p className="text-sm font-medium text-gray-600">
                   Employment Status
-                </label>
-                <p className="mt-1">{employee.employmentStatus}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Reporting Manager
-                </label>
-                <p className="mt-1">{employee.reportingManagerId}</p>
+                </p>
+                <p className="text-gray-900">{employee.employmentStatus}</p>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Payment Information */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold">Payment Information</h2>
-        <div className="rounded-lg border p-6">
-          <div className="grid grid-cols-2 gap-6">
-            <div className="space-y-4">
+        {/* Compensation Card */}
+        <div className="bg-white rounded-lg border p-6">
+          <h2 className="text-lg font-semibold mb-6">Compensation</h2>
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <DollarSign className="w-5 h-5 text-gray-500 mt-0.5" />
               <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Bank Name
-                </label>
-                <p className="mt-1">{employee.bankName || "Not provided"}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Branch
-                </label>
-                <p className="mt-1">{employee.branch || "Not provided"}</p>
+                <p className="text-sm font-medium text-gray-600">Currency</p>
+                <p className="text-gray-900">{employee.currency}</p>
               </div>
             </div>
-            <div className="space-y-4">
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Wallet className="w-5 h-5 text-gray-500 mt-0.5" />
               <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Account No
-                </label>
-                <p className="mt-1">{employee.accountNo || "Not provided"}</p>
+                <p className="text-sm font-medium text-gray-600">Base Salary</p>
+                <p className="text-gray-900">{employee.baseSalary}</p>
               </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Gift className="w-5 h-5 text-gray-500 mt-0.5" />
               <div>
-                <label className="text-sm font-medium text-gray-500">
-                  TIIN
-                </label>
-                <p className="mt-1">{employee.tiin || "Not provided"}</p>
+                <p className="text-sm font-medium text-gray-600">Benefits</p>
+                <p className="text-gray-900">{employee.benefits}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <CircleDollarSign className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-gray-600">
+                  Total Salary
+                </p>
+                <p className="text-gray-900">{employee.totalSalary}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Reporting Manager Card */}
+        <div className="bg-white rounded-lg border p-6">
+          <h2 className="text-lg font-semibold mb-6">Reporting Manager</h2>
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 p-3 rounded-lg border">
+              <Hash className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-gray-600">Manager ID</p>
+                <p className="text-gray-900">{employee.reportingManagerId}</p>
               </div>
             </div>
           </div>
