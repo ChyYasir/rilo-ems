@@ -3,79 +3,116 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { useState } from "react";
-
-interface NotificationSetting {
-  id: string;
-  title: string;
-  description: string;
-  emailEnabled: boolean;
-  pushEnabled: boolean;
-}
+import { useEffect, useState } from "react";
+import { NotificationSetting, NotificationSettingsState } from "../types/notification";
+import { getNotificationSettings, updateNotificationSettings } from "../server/actions/notificationActions";
+import { useToast } from "@/hooks/use-toast";
+import { ApiError } from "@/lib/exceptions/api-error";
 
 export function NotificationsTab() {
-  const [loading, setLoading] = useState(false);
-  const [settings, setSettings] = useState<NotificationSetting[]>([
-    {
-      id: "leave",
-      title: "Leave Requests",
-      description: "Notifications for leave requests and approvals",
-      emailEnabled: true,
-      pushEnabled: true,
-    },
-    {
-      id: "attendance",
-      title: "Attendance Updates",
-      description: "Daily attendance check-in/out notifications",
-      emailEnabled: true,
-      pushEnabled: false,
-    },
-    {
-      id: "payroll",
-      title: "Payroll",
-      description: "Monthly salary and payroll notifications",
-      emailEnabled: true,
-      pushEnabled: true,
-    },
-    {
-      id: "bills",
-      title: "Bills & Expenses",
-      description: "Bill submission and approval notifications",
-      emailEnabled: true,
-      pushEnabled: false,
-    },
-    {
-      id: "announcements",
-      title: "Company Announcements",
-      description: "Important company-wide announcements",
-      emailEnabled: true,
-      pushEnabled: true,
-    },
-  ]);
+  const [state, setState] = useState<NotificationSettingsState>({
+    settings: [],
+    loading: false,
+  });
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchSettings();
+  }, []);
+
+  const fetchSettings = async () => {
+    setState(prev => ({ ...prev, loading: true }));
+    try {
+      const response = await getNotificationSettings();
+      if (response.success && response.data) {
+        setState(prev => ({
+          ...prev,
+          settings: response.data || [],
+          error: undefined
+        }));
+      } else {
+        setState(prev => ({
+          ...prev,
+          error: response.message || "Failed to load notification settings"
+        }));
+        toast({
+          title: "Error",
+          description: response.message || "Failed to load notification settings",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error loading settings:", error);
+      const message = error instanceof ApiError
+        ? error.message
+        : "An unexpected error occurred while loading settings";
+
+      setState(prev => ({ ...prev, error: message }));
+      toast({
+        title: "Error",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setState(prev => ({ ...prev, loading: false }));
+    }
+  };
 
   const handleToggle = (id: string, type: "email" | "push") => {
-    setSettings(settings.map(setting => {
-      if (setting.id === id) {
-        return {
-          ...setting,
-          [type === "email" ? "emailEnabled" : "pushEnabled"]: !setting[type === "email" ? "emailEnabled" : "pushEnabled"],
-        };
-      }
-      return setting;
+    setState(prev => ({
+      ...prev,
+      settings: prev.settings.map(setting => {
+        if (setting.id === id) {
+          return {
+            ...setting,
+            [type === "email" ? "emailEnabled" : "pushEnabled"]: !setting[type === "email" ? "emailEnabled" : "pushEnabled"],
+          };
+        }
+        return setting;
+      })
     }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    // TODO: Implement notification settings update logic
-    setLoading(false);
+    setState(prev => ({ ...prev, loading: true }));
+    try {
+      const response = await updateNotificationSettings(state.settings);
+      if (response.success) {
+        setState(prev => ({ ...prev, error: undefined }));
+        toast({
+          title: "Success",
+          description: "Notification settings updated successfully",
+        });
+      } else {
+        setState(prev => ({ ...prev, error: response.message }));
+        toast({
+          title: "Error",
+          description: response.message || "Failed to update notification settings",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error updating settings:", error);
+      const message = error instanceof ApiError
+        ? error.message
+        : "An unexpected error occurred while updating settings";
+
+      setState(prev => ({ ...prev, error: message }));
+      toast({
+        title: "Error",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setState(prev => ({ ...prev, loading: false }));
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-6">
-        {settings.map((setting) => (
+        {state.settings.map((setting) => (
           <div
             key={setting.id}
             className="flex flex-col space-y-4 rounded-lg border p-4"
@@ -111,8 +148,8 @@ export function NotificationsTab() {
       </div>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={loading}>
-          {loading ? "Saving..." : "Save Changes"}
+        <Button type="submit" disabled={state.loading}>
+          {state.loading ? "Saving..." : "Save Changes"}
         </Button>
       </div>
     </form>

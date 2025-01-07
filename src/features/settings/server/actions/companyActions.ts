@@ -42,6 +42,50 @@ async function updateEmployeeCounts() {
   }
 }
 
+// Helper function to generate department ID
+async function generateDepartmentId(name: string): Promise<string> {
+  const firstLetter = name.charAt(0).toUpperCase();
+  const baseId = `${firstLetter}-`;
+  
+  // Find the highest existing sequence number for this letter
+  const departments = await Department.find({
+    departmentId: new RegExp(`^${baseId}\\d{3}$`)
+  }).sort({ departmentId: -1 });
+
+  let sequenceNumber = 1;
+  if (departments.length > 0) {
+    const lastId = departments[0].departmentId;
+    const lastSequence = parseInt(lastId.slice(-3));
+    sequenceNumber = lastSequence + 1;
+  }
+
+  // Format sequence number to 3 digits with leading zeros
+  const formattedSequence = String(sequenceNumber).padStart(3, '0');
+  return `${baseId}${formattedSequence}`;
+}
+
+// Helper function to generate team ID
+async function generateTeamId(name: string): Promise<string> {
+  const firstLetter = name.charAt(0).toUpperCase();
+  const baseId = `${firstLetter}-`;
+  
+  // Find the highest existing sequence number for this letter
+  const teams = await Team.find({
+    teamId: new RegExp(`^${baseId}\\d{3}$`)
+  }).sort({ teamId: -1 });
+
+  let sequenceNumber = 1;
+  if (teams.length > 0) {
+    const lastId = teams[0].teamId;
+    const lastSequence = parseInt(lastId.slice(-3));
+    sequenceNumber = lastSequence + 1;
+  }
+
+  // Format sequence number to 3 digits with leading zeros
+  const formattedSequence = String(sequenceNumber).padStart(3, '0');
+  return `${baseId}${formattedSequence}`;
+}
+
 // Company Actions
 export async function updateCompanyInfo(data: Partial<ICompany>) {
   try {
@@ -94,61 +138,101 @@ export async function getCompanyInfo() {
 // Department Actions
 export async function addDepartment(data: { name: string }) {
   try {
-    await connectDB();
-    const session = await getServerSession(authConfig);
+    console.log('Starting addDepartment with data:', data);
+    
+    if (!data) {
+      throw new ApiError(400, "Department data is required");
+    }
 
-    if (!session || !["admin", "hr"].includes(session.user.role)) {
+    if (typeof data.name !== 'string') {
+      throw new ApiError(400, "Department name must be a string");
+    }
+
+    const trimmedName = data.name.trim();
+    if (!trimmedName) {
+      throw new ApiError(400, "Department name is required");
+    }
+    
+    await connectDB();
+    console.log('Database connected');
+    
+    const session = await getServerSession(authConfig);
+    console.log('Session:', session);
+
+    if (!session || !session.user || !["admin", "hr"].includes(session.user.role)) {
       throw new ApiError(401, "Unauthorized");
     }
 
-    // Check if department name already exists
-    const existingDepartment = await Department.findOne({ name: data.name });
+    // Check if department name already exists (case insensitive)
+    const existingDepartment = await Department.findOne({
+      name: { $regex: new RegExp(`^${trimmedName}$`, 'i') }
+    });
+    console.log('Existing department check:', existingDepartment);
+    
     if (existingDepartment) {
       throw new ApiError(400, "Department with this name already exists");
     }
 
     // Generate department ID
-    const deptPrefix = data.name.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const baseId = `DEP-${deptPrefix}`;
-    const count = await Department.countDocuments({
-      departmentId: new RegExp(`^${baseId}`)
-    });
-    const departmentId = count === 0 ? baseId : `${baseId}-${count}`;
+    const departmentId = await generateDepartmentId(trimmedName);
+    console.log('Generated departmentId:', departmentId);
 
     // Create new department with generated ID
-    const department = new Department({
-      name: data.name,
-      departmentId: departmentId,
+    const departmentData = {
+      name: trimmedName,
+      departmentId,
       numberOfTeams: 0,
-      numberOfEmployees: 0
+      numberOfEmployees: 0,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    console.log('Department data to save:', departmentData);
+
+    const department = new Department(departmentData);
+
+    // Save department
+    const savedDepartment = await department.save();
+    console.log('Department saved successfully:', savedDepartment);
+    
+    // Update company counts
+    await updateCompanyCounts();
+    console.log('Company counts updated');
+
+    return {
+      success: true,
+      message: "Department added successfully",
+      data: serializeDocument(savedDepartment)
+    };
+
+  } catch (error: unknown) {
+    console.error('Add department error details:', {
+      error: error,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      name: error instanceof Error ? error.name : undefined
     });
-
-    try {
-      const savedDepartment = await department.save();
-      console.log('Saved department:', savedDepartment);
-
-      // Update company counts
-      await updateCompanyCounts();
-
-      return {
-        success: true,
-        message: "Department added successfully",
-        data: serializeDocument(savedDepartment)
-      };
-    } catch (saveError) {
-      console.error('Department save error:', saveError);
-      if (saveError instanceof mongoose.Error.ValidationError) {
-        throw new ApiError(400, `Validation error: ${saveError.message}`);
-      }
-      throw saveError;
-    }
-  } catch (error) {
-    console.error('Add department error:', error);
-    if (error instanceof ApiError) throw error;
+    
     if (error instanceof mongoose.Error.ValidationError) {
       throw new ApiError(400, "Invalid department data: " + error.message);
     }
-    throw new ApiError(500, "Failed to add department");
+    
+    if (error instanceof ApiError) {
+      throw error;
+    }
+
+    // Check for MongoDB duplicate key error
+    interface MongoError extends Error {
+      code?: number;
+    }
+    
+    if (error instanceof Error && 
+        (error as MongoError).code === 11000) {
+      throw new ApiError(400, "Department with this name already exists");
+    }
+    
+    // Handle any other unexpected errors
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new ApiError(500, `Failed to add department: ${errorMessage}`);
   }
 }
 
@@ -249,10 +333,32 @@ export async function getDepartments() {
 // Team Actions
 export async function addTeam(data: { name: string; departmentId: string }) {
   try {
-    await connectDB();
-    const session = await getServerSession(authConfig);
+    console.log('Starting addTeam with data:', data);
+    
+    if (!data) {
+      throw new ApiError(400, "Team data is required");
+    }
 
-    if (!session || !["admin", "hr"].includes(session.user.role)) {
+    if (typeof data.name !== 'string') {
+      throw new ApiError(400, "Team name must be a string");
+    }
+
+    if (typeof data.departmentId !== 'string') {
+      throw new ApiError(400, "Department ID must be a string");
+    }
+
+    const trimmedName = data.name.trim();
+    if (!trimmedName) {
+      throw new ApiError(400, "Team name is required");
+    }
+    
+    await connectDB();
+    console.log('Database connected');
+    
+    const session = await getServerSession(authConfig);
+    console.log('Session:', session);
+
+    if (!session || !session.user || !["admin", "hr"].includes(session.user.role)) {
       throw new ApiError(401, "Unauthorized");
     }
 
@@ -262,63 +368,86 @@ export async function addTeam(data: { name: string; departmentId: string }) {
       throw new ApiError(404, "Department not found");
     }
 
-    // Check if team name already exists
-    const existingTeam = await Team.findOne({ name: data.name });
+    // Check if team name already exists (case insensitive)
+    const existingTeam = await Team.findOne({
+      name: { $regex: new RegExp(`^${trimmedName}$`, 'i') }
+    });
+    console.log('Existing team check:', existingTeam);
+    
     if (existingTeam) {
       throw new ApiError(400, "Team with this name already exists");
     }
 
     // Generate team ID
-    const teamPrefix = data.name.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const baseId = `TEAM-${teamPrefix}`;
-    const count = await Team.countDocuments({
-      teamId: new RegExp(`^${baseId}`)
-    });
-    const teamId = count === 0 ? baseId : `${baseId}-${count}`;
+    const teamId = await generateTeamId(trimmedName);
+    console.log('Generated teamId:', teamId);
 
     // Create new team with generated ID
-    const team = new Team({
-      name: data.name,
-      teamId: teamId,
+    const teamData = {
+      name: trimmedName,
+      teamId,
       departmentId: data.departmentId,
-      numberOfEmployees: 0
+      numberOfEmployees: 0,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    console.log('Team data to save:', teamData);
+
+    const team = new Team(teamData);
+
+    // Save team
+    const savedTeam = await team.save();
+    console.log('Team saved successfully:', savedTeam);
+
+    // Update department number of teams
+    await Department.findOneAndUpdate(
+      { departmentId: data.departmentId },
+      { $inc: { numberOfTeams: 1 } }
+    );
+    console.log('Department team count updated');
+
+    // Update company counts and employee counts
+    await Promise.all([
+      updateCompanyCounts(),
+      updateEmployeeCounts()
+    ]);
+    console.log('Counts updated');
+
+    return {
+      success: true,
+      message: "Team added successfully",
+      data: serializeDocument(savedTeam)
+    };
+
+  } catch (error: unknown) {
+    console.error('Add team error details:', {
+      error: error,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      name: error instanceof Error ? error.name : undefined
     });
-
-    try {
-      const savedTeam = await team.save();
-      console.log('Saved team:', savedTeam);
-
-      // Update department number of teams
-      await Department.findOneAndUpdate(
-        { departmentId: data.departmentId },
-        { $inc: { numberOfTeams: 1 } }
-      );
-
-      // Update company counts and employee counts
-      await Promise.all([
-        updateCompanyCounts(),
-        updateEmployeeCounts()
-      ]);
-
-      return {
-        success: true,
-        message: "Team added successfully",
-        data: serializeDocument(savedTeam)
-      };
-    } catch (saveError) {
-      console.error('Team save error:', saveError);
-      if (saveError instanceof mongoose.Error.ValidationError) {
-        throw new ApiError(400, `Validation error: ${saveError.message}`);
-      }
-      throw saveError;
-    }
-  } catch (error) {
-    console.error('Add team error:', error);
-    if (error instanceof ApiError) throw error;
+    
     if (error instanceof mongoose.Error.ValidationError) {
       throw new ApiError(400, "Invalid team data: " + error.message);
     }
-    throw new ApiError(500, "Failed to add team");
+    
+    if (error instanceof ApiError) {
+      throw error;
+    }
+
+    // Check for MongoDB duplicate key error
+    interface MongoError extends Error {
+      code?: number;
+    }
+    
+    if (error instanceof Error && 
+        (error as MongoError).code === 11000) {
+      throw new ApiError(400, "Team with this name already exists");
+    }
+    
+    // Handle any other unexpected errors
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new ApiError(500, `Failed to add team: ${errorMessage}`);
   }
 }
 

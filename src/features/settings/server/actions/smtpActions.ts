@@ -5,35 +5,14 @@ import { authConfig } from "@/auth.config";
 import connectDB from "@/lib/db";
 import { ApiError } from "@/lib/exceptions/api-error";
 import nodemailer from "nodemailer";
-import mongoose from "mongoose";
+import { SmtpSettings } from "../models/smtp";
+import { 
+  SmtpConfig, 
+  SmtpSettingsResponse, 
+  SmtpTestResponse 
+} from "../../types/smtp";
 
-// Define SMTP settings schema
-const smtpSettingsSchema = new mongoose.Schema({
-  host: { type: String, required: true },
-  port: { type: Number, required: true },
-  username: { type: String, required: true },
-  password: { type: String, required: true },
-  fromEmail: { type: String, required: true },
-  fromName: { type: String, required: true },
-  sslEnabled: { type: Boolean, default: true },
-  createdAt: { type: Date, default: Date.now },
-  updatedAt: { type: Date, default: Date.now }
-});
-
-// Create or get the model
-const SmtpSettings = mongoose.models.SmtpSettings || mongoose.model('SmtpSettings', smtpSettingsSchema);
-
-interface SmtpConfig {
-  host: string;
-  port: number;
-  username: string;
-  password: string;
-  fromEmail: string;
-  fromName: string;
-  sslEnabled: boolean;
-}
-
-export async function updateSmtpSettings(data: SmtpConfig) {
+export async function updateSmtpSettings(data: SmtpConfig): Promise<SmtpSettingsResponse> {
   try {
     await connectDB();
     const session = await getServerSession(authConfig);
@@ -64,7 +43,7 @@ export async function updateSmtpSettings(data: SmtpConfig) {
   }
 }
 
-export async function getSmtpSettings() {
+export async function getSmtpSettings(): Promise<SmtpSettingsResponse> {
   try {
     await connectDB();
     const session = await getServerSession(authConfig);
@@ -85,7 +64,7 @@ export async function getSmtpSettings() {
   }
 }
 
-export async function testSmtpConnection(config: SmtpConfig) {
+export async function testSmtpConnection(config: SmtpConfig): Promise<SmtpTestResponse> {
   try {
     await connectDB();
     const session = await getServerSession(authConfig);

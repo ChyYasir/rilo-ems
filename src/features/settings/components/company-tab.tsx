@@ -36,7 +36,7 @@ import {
   deleteDepartment,
   deleteTeam,
 } from "../server/actions/companyActions";
-import { useToast } from "@/components/ui/toast-context";
+import { useToast } from "@/hooks/use-toast";
 
 interface CompanyInfo {
   name: string;
@@ -72,6 +72,10 @@ interface DeleteDialogProps {
   onConfirm: () => void;
   itemType: "department" | "team";
   itemName: string;
+}
+
+interface ApiError {
+  message: string;
 }
 
 function DeleteConfirmationDialog({
@@ -124,7 +128,7 @@ export function CompanyTab() {
     itemId: "",
     itemName: "",
   });
-  const { showToast } = useToast();
+  const { toast } = useToast();
 
   useEffect(() => {
     fetchData();
@@ -144,7 +148,11 @@ export function CompanyTab() {
       ]);
 
       if (companyResponse.success && companyResponse.data) {
-        setCompanyData(companyResponse.data);
+        const companyDataWithEmail = {
+          ...companyResponse.data,
+          email: 'it@rilogroup.com'
+        };
+        setCompanyData(companyDataWithEmail);
       }
       if (departmentsResponse.success && departmentsResponse.data) {
         console.log('Departments data:', departmentsResponse.data);
@@ -163,26 +171,50 @@ export function CompanyTab() {
     e.preventDefault();
     setLoading(true);
     try {
+      if (!companyData) {
+        throw new Error("Company data is required");
+      }
+
       const formData = new FormData(e.target as HTMLFormElement);
-      const data = {
-        address: formData.get("address") as string,
-        phone: formData.get("phone") as string,
-        email: formData.get("email") as string,
-        website: formData.get("website") as string,
-        description: formData.get("description") as string,
+      const updatedCompanyData: CompanyInfo = {
+        ...companyData,
+        name: companyData.name,
+        taxId: companyData.taxId,
+        address: formData.get('address') as string,
+        phone: formData.get('phone') as string,
+        email: 'it@rilogroup.com',
+        website: formData.get('website') as string || undefined,
+        description: formData.get('description') as string || undefined,
+        totalDepartments: companyData.totalDepartments,
+        totalTeams: companyData.totalTeams
       };
 
-      const response = await updateCompanyInfo(data);
+      const response = await updateCompanyInfo(updatedCompanyData);
       if (response.success) {
-        setCompanyData(response.data);
+        toast({
+          title: "Success",
+          description: "Company information updated successfully",
+        });
+        setCompanyData(updatedCompanyData);
         setShowCompanyEditDialog(false);
-        showToast("Company information updated successfully", "success");
+        fetchData();
+      } else {
+        toast({
+          title: "Error",
+          description: response.message || "Failed to update company information",
+          variant: "destructive",
+        });
       }
-    } catch (error) {
-      console.error("Failed to update company info:", error);
-      showToast("Failed to update company information", "error");
+    } catch (error: unknown) {
+      const err = error as ApiError;
+      toast({
+        title: "Error",
+        description: err?.message || "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleAddDepartment = async (e: React.FormEvent) => {
@@ -190,26 +222,30 @@ export function CompanyTab() {
     setLoading(true);
     try {
       const formData = new FormData(e.target as HTMLFormElement);
-      const name = formData.get("name") as string;
+      const name = formData.get('name') as string;
 
-      if (!name || name.trim() === "") {
-        showToast("Department name is required", "error");
-        return;
-      }
-
-      const response = await addDepartment({ name: name.trim() });
+      const response = await addDepartment({ name });
       if (response.success) {
-        await fetchData();
+        toast({
+          title: "Success",
+          description: "Department added successfully",
+        });
         setShowAddDialog(null);
-        showToast("Department added successfully", "success");
-      }
-    } catch (error) {
-      console.error("Failed to add department:", error);
-      if (error instanceof Error) {
-        showToast(error.message, "error");
+        fetchData();
       } else {
-        showToast("Failed to add department", "error");
+        toast({
+          title: "Error",
+          description: response.message || "Failed to add department",
+          variant: "destructive",
+        });
       }
+    } catch (error: unknown) {
+      const err = error as ApiError;
+      toast({
+        title: "Error",
+        description: err?.message || "An unexpected error occurred",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -220,69 +256,100 @@ export function CompanyTab() {
     setLoading(true);
     try {
       const formData = new FormData(e.target as HTMLFormElement);
-      const response = await addTeam({
-        name: formData.get("name") as string,
-        departmentId: formData.get("departmentId") as string,
-      });
-      if (response.success) {
-        await fetchData();
-        setShowAddDialog(null);
-        showToast("Team added successfully", "success");
+      const name = formData.get('name') as string;
+      const departmentId = formData.get('departmentId') as string;
+
+      if (!name || !departmentId) {
+        throw new Error("Team name and department are required");
       }
-    } catch (error) {
-      console.error("Failed to add team:", error);
-      showToast("Failed to add team", "error");
+
+      const response = await addTeam({ name, departmentId });
+      if (response.success) {
+        toast({
+          title: "Success",
+          description: "Team added successfully",
+        });
+        setShowAddDialog(null);
+        fetchData();
+      } else {
+        toast({
+          title: "Error",
+          description: response.message || "Failed to add team",
+          variant: "destructive",
+        });
+      }
+    } catch (error: unknown) {
+      const err = error as ApiError;
+      toast({
+        title: "Error",
+        description: err?.message || "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleUpdateDepartment = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const formData = new FormData(e.target as HTMLFormElement);
-      const response = await updateDepartment(
-        (selectedItem as SerializedDepartment)._id,
-        {
-          name: formData.get("name") as string,
-        }
-      );
+      const response = await updateDepartment((selectedItem as SerializedDepartment)._id, selectedItem as SerializedDepartment);
       if (response.success) {
-        await fetchData();
+        toast({
+          title: "Success",
+          description: "Department updated successfully",
+        });
         setEditMode(null);
-        setSelectedItem(null);
-        showToast("Department updated successfully", "success");
+        fetchData();
+      } else {
+        toast({
+          title: "Error",
+          description: response.message || "Failed to update department",
+          variant: "destructive",
+        });
       }
-    } catch (error) {
-      console.error("Failed to update department:", error);
-      showToast("Failed to update department", "error");
+    } catch (error: unknown) {
+      const err = error as ApiError;
+      toast({
+        title: "Error",
+        description: err?.message || "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleUpdateTeam = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const formData = new FormData(e.target as HTMLFormElement);
-      const response = await updateTeam(
-        (selectedItem as SerializedTeam)._id,
-        {
-          name: formData.get("name") as string,
-          departmentId: formData.get("departmentId") as string,
-        }
-      );
+      const response = await updateTeam((selectedItem as SerializedTeam)._id, selectedItem as SerializedTeam);
       if (response.success) {
-        await fetchData();
+        toast({
+          title: "Success",
+          description: "Team updated successfully",
+        });
         setEditMode(null);
-        setSelectedItem(null);
-        showToast("Team updated successfully", "success");
+        fetchData();
+      } else {
+        toast({
+          title: "Error",
+          description: response.message || "Failed to update team",
+          variant: "destructive",
+        });
       }
-    } catch (error) {
-      console.error("Failed to update team:", error);
-      showToast("Failed to update team", "error");
+    } catch (error: unknown) {
+      const err = error as ApiError;
+      toast({
+        title: "Error",
+        description: err?.message || "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleDeleteDepartment = async (departmentId: string, name: string) => {
@@ -304,29 +371,35 @@ export function CompanyTab() {
   };
 
   const handleConfirmDelete = async () => {
+    setLoading(true);
     try {
-      if (deleteDialog.itemType === "department") {
-        const result = await deleteDepartment(deleteDialog.itemId);
-        if (result.success) {
-          showToast("Department deleted successfully", "success");
-          fetchData();
-        }
+      const response = deleteDialog.itemType === "department"
+        ? await deleteDepartment(deleteDialog.itemId)
+        : await deleteTeam(deleteDialog.itemId);
+
+      if (response.success) {
+        toast({
+          title: "Success",
+          description: `${deleteDialog.itemType} deleted successfully`,
+        });
+        setDeleteDialog(prev => ({ ...prev, isOpen: false }));
+        fetchData();
       } else {
-        const result = await deleteTeam(deleteDialog.itemId);
-        if (result.success) {
-          showToast("Team deleted successfully", "success");
-          fetchData();
-        }
+        toast({
+          title: "Error",
+          description: response.message || `Failed to delete ${deleteDialog.itemType}`,
+          variant: "destructive",
+        });
       }
-    } catch (error) {
-      console.error(`Delete ${deleteDialog.itemType} error:`, error);
-      if (error instanceof Error) {
-        showToast(error.message, "error");
-      } else {
-        showToast(`Failed to delete ${deleteDialog.itemType}`, "error");
-      }
+    } catch (error: unknown) {
+      const err = error as ApiError;
+      toast({
+        title: "Error",
+        description: err?.message || "An unexpected error occurred",
+        variant: "destructive",
+      });
     } finally {
-      setDeleteDialog((prev) => ({ ...prev, isOpen: false }));
+      setLoading(false);
     }
   };
 
@@ -362,7 +435,6 @@ export function CompanyTab() {
           <Input
             id="companyName"
             name="companyName"
-            placeholder="Enter company name"
             value={companyData?.name || ""}
             disabled
           />
@@ -373,10 +445,9 @@ export function CompanyTab() {
           <Textarea
             id="address"
             name="address"
-            placeholder="Enter company address"
             className="min-h-[100px]"
-            defaultValue={companyData?.address}
-            required
+            value={companyData?.address || ""}
+            disabled={!showCompanyEditDialog}
           />
         </div>
 
@@ -387,9 +458,8 @@ export function CompanyTab() {
               id="phone"
               name="phone"
               type="tel"
-              placeholder="Enter company phone"
-              defaultValue={companyData?.phone}
-              required
+              value={companyData?.phone || ""}
+              disabled={!showCompanyEditDialog}
             />
           </div>
           <div className="space-y-2">
@@ -398,8 +468,7 @@ export function CompanyTab() {
               id="email"
               name="email"
               type="email"
-              placeholder="Enter company email"
-              defaultValue={companyData?.email}
+              value="it@rilogroup.com"
               disabled
             />
           </div>
@@ -412,8 +481,8 @@ export function CompanyTab() {
               id="website"
               name="website"
               type="url"
-              placeholder="Enter company website"
-              defaultValue={companyData?.website}
+              value={companyData?.website || ""}
+              disabled={!showCompanyEditDialog}
             />
           </div>
           <div className="space-y-2">
@@ -421,8 +490,7 @@ export function CompanyTab() {
             <Input
               id="taxId"
               name="taxId"
-              placeholder="Enter tax ID or registration number"
-              defaultValue={companyData?.taxId}
+              value={companyData?.taxId || ""}
               disabled
             />
           </div>
@@ -433,9 +501,9 @@ export function CompanyTab() {
           <Textarea
             id="description"
             name="description"
-            placeholder="Enter company description"
             className="min-h-[100px]"
-            defaultValue={companyData?.description}
+            value={companyData?.description || ""}
+            disabled={!showCompanyEditDialog}
           />
         </div>
       </div>
@@ -471,7 +539,6 @@ export function CompanyTab() {
                 <Textarea
                   id="address"
                   name="address"
-                  placeholder="Enter company address"
                   className="min-h-[100px]"
                   defaultValue={companyData?.address}
                   required
@@ -485,7 +552,6 @@ export function CompanyTab() {
                     id="phone"
                     name="phone"
                     type="tel"
-                    placeholder="Enter company phone"
                     defaultValue={companyData?.phone}
                     required
                   />
@@ -496,8 +562,7 @@ export function CompanyTab() {
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="Enter company email"
-                    defaultValue={companyData?.email}
+                    value="it@rilogroup.com"
                     disabled
                   />
                 </div>
@@ -509,7 +574,6 @@ export function CompanyTab() {
                   id="website"
                   name="website"
                   type="url"
-                  placeholder="Enter company website"
                   defaultValue={companyData?.website}
                 />
               </div>
@@ -519,7 +583,6 @@ export function CompanyTab() {
                 <Textarea
                   id="description"
                   name="description"
-                  placeholder="Enter company description"
                   className="min-h-[100px]"
                   defaultValue={companyData?.description}
                 />

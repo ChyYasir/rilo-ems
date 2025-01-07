@@ -6,12 +6,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
 import { changePassword } from "../server/actions/securityActions";
-import { useToast } from "@/components/ui/toast-context";
+import { useToast } from "@/hooks/use-toast";
+import { PasswordChangeResponse } from "../types/security";
 
 export function SecurityTab() {
   const [loading, setLoading] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const { showToast } = useToast();
+  const { toast } = useToast();
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,32 +26,54 @@ export function SecurityTab() {
 
       // Validate passwords
       if (!currentPassword || !newPassword || !confirmPassword) {
-        showToast("All password fields are required", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "All password fields are required",
+        });
         return;
       }
 
       if (newPassword !== confirmPassword) {
-        showToast("New passwords do not match", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "New passwords do not match",
+        });
         return;
       }
 
       if (newPassword.length < 6) {
-        showToast("New password must be at least 6 characters long", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "New password must be at least 6 characters long",
+        });
         return;
       }
 
-      const response = await changePassword(currentPassword, newPassword);
+      const response: PasswordChangeResponse = await changePassword(currentPassword, newPassword);
       if (response.success) {
-        showToast(response.message, "success");
+        toast({
+          description: response.message,
+        });
         // Reset form
         (e.target as HTMLFormElement).reset();
       }
     } catch (error) {
       console.error('Password change error:', error);
       if (error instanceof Error) {
-        showToast(error.message, "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: error.message,
+        });
       } else {
-        showToast("Failed to change password", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to change password",
+        });
       }
     } finally {
       setLoading(false);

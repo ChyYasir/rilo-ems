@@ -6,8 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useState, useEffect } from "react";
 import { updateSmtpSettings, getSmtpSettings, testSmtpConnection } from "../server/actions/smtpActions";
-import { useToast } from "@/components/ui/toast-context";
+import { useToast } from "@/hooks/use-toast";
 import { useSession } from "next-auth/react";
+import { SmtpResponse } from "../types/smtp";
 
 type FormData = {
   host: string;
@@ -23,7 +24,7 @@ export function SmtpTab() {
   const [loading, setLoading] = useState(false);
   const [testLoading, setTestLoading] = useState(false);
   const [sslEnabled, setSslEnabled] = useState(true);
-  const { showToast } = useToast();
+  const { toast } = useToast();
   const { data: session } = useSession();
 
   // Form state
@@ -81,39 +82,61 @@ export function SmtpTab() {
       const missingFields = requiredFields.filter(field => !formData[field]);
 
       if (missingFields.length > 0) {
-        showToast("All fields are required", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "All fields are required",
+        });
         return;
       }
 
       // Validate port number
       const port = parseInt(formData.port);
       if (isNaN(port) || port < 1 || port > 65535) {
-        showToast("Invalid port number", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Invalid port number",
+        });
         return;
       }
 
       // Validate email format
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.fromEmail)) {
-        showToast("Invalid email format", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Invalid email format",
+        });
         return;
       }
 
-      const response = await updateSmtpSettings({
+      const response: SmtpResponse = await updateSmtpSettings({
         ...formData,
         port,
         sslEnabled
       });
 
       if (response.success) {
-        showToast(response.message, "success");
+        toast({
+          description: response.message,
+        });
       }
     } catch (error) {
       console.error('Save settings error:', error);
       if (error instanceof Error) {
-        showToast(error.message, "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: error.message,
+        });
       } else {
-        showToast("Failed to save SMTP settings", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to save SMTP settings",
+        });
       }
     } finally {
       setLoading(false);
@@ -125,25 +148,39 @@ export function SmtpTab() {
     try {
       const port = parseInt(formData.port);
       if (isNaN(port)) {
-        showToast("Invalid port number", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Invalid port number",
+        });
         return;
       }
 
-      const response = await testSmtpConnection({
+      const response: SmtpResponse = await testSmtpConnection({
         ...formData,
         port,
         sslEnabled
       });
 
       if (response.success) {
-        showToast(response.message, "success");
+        toast({
+          description: response.message,
+        });
       }
     } catch (error) {
       console.error('Test connection error:', error);
       if (error instanceof Error) {
-        showToast(error.message, "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: error.message,
+        });
       } else {
-        showToast("Failed to test SMTP connection", "error");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to test SMTP connection",
+        });
       }
     } finally {
       setTestLoading(false);

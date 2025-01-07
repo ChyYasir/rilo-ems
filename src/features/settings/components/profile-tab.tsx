@@ -21,66 +21,21 @@ import {
 import { getUserProfile, updatePersonalInfo, updateEmployeeInfo, updatePaymentInfo } from "../server/actions/profileActions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pencil } from "lucide-react";
-import { Gender, BloodGroup, Team, EmployeeStatus } from "@/models/modelUser";
+import {
+  PersonalInfoFormData,
+  EmployeeInfoFormData,
+  PaymentInfoFormData,
+  ProfileFormData,
+  Gender,
+  BloodGroup,
+  Team,
+  EmployeeStatus
+} from "../types/profile";
 
-interface PersonalInfo {
-  name: string;
-  phone: string;
-  emergencyContact: string;
-  presentAddress: string;
-  permanentAddress: string;
-  dateOfBirth: string;
-  gender: Gender;
-  bloodGroup: BloodGroup;
-}
-
-interface EmployeeInfo {
-  jobTitle: string;
-  department: string;
-  team: Team;
-  employeeStatus: EmployeeStatus;
-  reportingManagerId: string;
-}
-
-interface PaymentInfo {
-  bankDetails: {
-    bankName: string;
-    branchName: string;
-    accountNumber: string;
-  };
-  tin: string;
-}
-
-interface UserData {
+interface UserFormData extends ProfileFormData {
   _id: string;
-  employeeId: string;
-  name: string;
   email: string;
-  phone: string;
-  emergencyContact: string;
-  presentAddress: string;
-  permanentAddress: string;
-  dateOfBirth: string;
-  gender: Gender;
-  bloodGroup: BloodGroup;
-  image?: string;
   role: string;
-  jobTitle: string;
-  department?: string;
-  team?: Team;
-  joiningDate: string;
-  baseSalary: number;
-  benefits: number;
-  totalSalary: number;
-  currency: string;
-  employeeStatus: EmployeeStatus;
-  reportingManagerId?: string;
-  bankDetails?: {
-    bankName: string;
-    branchName: string;
-    accountNumber: string;
-  };
-  tin?: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -89,22 +44,81 @@ interface UserData {
 export function ProfileTab() {
   const { data: session } = useSession();
   const [loading, setLoading] = useState(false);
-  const [userData, setUserData] = useState<UserData | null>(null);
+  const [userData, setUserData] = useState<UserFormData | null>(null);
   const [editMode, setEditMode] = useState<"personal" | "employee" | "payment" | null>(null);
 
   useEffect(() => {
     const fetchUserData = async () => {
       try {
         const response = await getUserProfile();
-        if (response.success && response.data) {
-          const data: UserData = {
-            ...response.data,
-            dateOfBirth: response.data.dateOfBirth || '',
-            joiningDate: response.data.joiningDate || '',
+        console.log('User Profile Response:', response);
+
+        if (response?.success && response?.data) {
+          console.log('Raw User Data:', response.data);
+
+          // Safely access nested objects
+          const personalInfo = response.data.personalInfo || {};
+          const employeeInfo = response.data.employeeInfo || {};
+          const paymentInfo = response.data.paymentInfo || {};
+          const bankDetails = paymentInfo.bankDetails || {};
+
+          // Log each part of the data for debugging
+          console.log('Personal Info:', personalInfo);
+          console.log('Employee Info:', employeeInfo);
+          console.log('Payment Info:', paymentInfo);
+          console.log('Bank Details:', bankDetails);
+
+          const data: UserFormData = {
+            _id: response.data._id || '',
+            email: response.data.email || '',
+            role: response.data.role || '',
+            isActive: response.data.isActive || false,
+            personalInfo: {
+              name: personalInfo.name || '',
+              phone: personalInfo.phone || '',
+              emergencyContact: personalInfo.emergencyContact || '',
+              presentAddress: personalInfo.presentAddress || '',
+              permanentAddress: personalInfo.permanentAddress || '',
+              dateOfBirth: personalInfo.dateOfBirth ?
+                new Date(personalInfo.dateOfBirth).toISOString().split('T')[0] : '',
+              gender: personalInfo.gender || 'Male',
+              bloodGroup: personalInfo.bloodGroup || 'A+',
+              image: personalInfo.image || ''
+            },
+            employeeInfo: {
+              employeeId: employeeInfo.employeeId || '',
+              jobTitle: employeeInfo.jobTitle || '',
+              department: employeeInfo.department || '',
+              team: employeeInfo.team || 'Frontend',
+              employeeStatus: employeeInfo.employeeStatus || 'Full-Time',
+              reportingManagerId: employeeInfo.reportingManagerId || '',
+              joiningDate: employeeInfo.joiningDate ?
+                new Date(employeeInfo.joiningDate).toISOString().split('T')[0] : ''
+            },
+            paymentInfo: {
+              bankDetails: {
+                bankName: bankDetails?.bankName || '',
+                branchName: bankDetails?.branchName || '',
+                accountNumber: bankDetails?.accountNumber || ''
+              },
+              tin: paymentInfo.tin || ''
+            },
             createdAt: response.data.createdAt || '',
-            updatedAt: response.data.updatedAt || '',
+            updatedAt: response.data.updatedAt || ''
           };
-          setUserData(data);
+
+          // Log the constructed data for debugging
+          console.log('Constructed User Data:', data);
+
+          // Ensure userData is set only if all required fields are present
+          if (data.personalInfo.dateOfBirth && data.employeeInfo.joiningDate) {
+            setUserData(data);
+          } else {
+            console.warn('Some user data fields are missing, but setting available data:', data);
+            setUserData(data);
+          }
+        } else {
+          console.error('Failed to get user data:', response);
         }
       } catch (error) {
         console.error("Failed to fetch user data:", error);
@@ -127,37 +141,34 @@ export function ProfileTab() {
 
   const handleSubmit = async (
     type: "personal" | "employee" | "payment",
-    data: PersonalInfo | EmployeeInfo | PaymentInfo
+    data: PersonalInfoFormData | EmployeeInfoFormData | PaymentInfoFormData
   ) => {
     setLoading(true);
     try {
       let response;
       switch (type) {
         case "personal":
-          response = await updatePersonalInfo(data as PersonalInfo);
+          response = await updatePersonalInfo(data as PersonalInfoFormData);
           break;
-        case "employee": {
-          const employeeData: EmployeeInfo = {
-            jobTitle: (data as EmployeeInfo).jobTitle,
-            department: (data as EmployeeInfo).department,
-            team: (data as EmployeeInfo).team,
-            employeeStatus: (data as EmployeeInfo).employeeStatus,
-            reportingManagerId: (data as EmployeeInfo).reportingManagerId,
-          };
-          response = await updateEmployeeInfo(employeeData);
+        case "employee":
+          response = await updateEmployeeInfo(data as EmployeeInfoFormData);
           break;
-        }
         case "payment":
-          response = await updatePaymentInfo(data as PaymentInfo);
+          response = await updatePaymentInfo(data as PaymentInfoFormData);
           break;
       }
       if (response?.success && response.data) {
-        const updatedData: UserData = {
-          ...response.data,
-          dateOfBirth: response.data.dateOfBirth || '',
-          joiningDate: response.data.joiningDate || '',
-          createdAt: response.data.createdAt || '',
-          updatedAt: response.data.updatedAt || '',
+        const updatedData: UserFormData = {
+          ...userData!,
+          personalInfo: {
+            ...response.data.personalInfo,
+            dateOfBirth: response.data.personalInfo?.dateOfBirth ? response.data.personalInfo.dateOfBirth.toString().split('T')[0] : ''
+          },
+          employeeInfo: {
+            ...response.data.employeeInfo,
+            joiningDate: response.data.employeeInfo?.joiningDate ? response.data.employeeInfo.joiningDate.toString().split('T')[0] : ''
+          },
+          paymentInfo: response.data.paymentInfo
         };
         setUserData(updatedData);
         setEditMode(null);
@@ -185,37 +196,37 @@ export function ProfileTab() {
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label className="font-semibold">Full Name</Label>
-            <p className="text-sm text-muted-foreground">{userData?.name}</p>
+            <p className="text-sm text-muted-foreground">{userData?.personalInfo.name}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Phone Number</Label>
-            <p className="text-sm text-muted-foreground">{userData?.phone}</p>
+            <p className="text-sm text-muted-foreground">{userData?.personalInfo.phone}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Emergency Contact</Label>
-            <p className="text-sm text-muted-foreground">{userData?.emergencyContact}</p>
+            <p className="text-sm text-muted-foreground">{userData?.personalInfo.emergencyContact}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Present Address</Label>
-            <p className="text-sm text-muted-foreground">{userData?.presentAddress}</p>
+            <p className="text-sm text-muted-foreground">{userData?.personalInfo.presentAddress}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Permanent Address</Label>
-            <p className="text-sm text-muted-foreground">{userData?.permanentAddress}</p>
+            <p className="text-sm text-muted-foreground">{userData?.personalInfo.permanentAddress}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Date of Birth</Label>
             <p className="text-sm text-muted-foreground">
-              {formatDate(userData?.dateOfBirth || '')}
+              {formatDate(userData?.personalInfo.dateOfBirth || '')}
             </p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Gender</Label>
-            <p className="text-sm text-muted-foreground">{userData?.gender}</p>
+            <p className="text-sm text-muted-foreground">{userData?.personalInfo.gender}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Blood Group</Label>
-            <p className="text-sm text-muted-foreground">{userData?.bloodGroup}</p>
+            <p className="text-sm text-muted-foreground">{userData?.personalInfo.bloodGroup}</p>
           </div>
         </CardContent>
       </Card>
@@ -237,27 +248,27 @@ export function ProfileTab() {
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label className="font-semibold">Employee ID</Label>
-            <p className="text-sm text-muted-foreground">{userData?.employeeId}</p>
+            <p className="text-sm text-muted-foreground">{userData?.employeeInfo.employeeId}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Job Title</Label>
-            <p className="text-sm text-muted-foreground">{userData?.jobTitle}</p>
+            <p className="text-sm text-muted-foreground">{userData?.employeeInfo.jobTitle}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Department</Label>
-            <p className="text-sm text-muted-foreground">{userData?.department}</p>
+            <p className="text-sm text-muted-foreground">{userData?.employeeInfo.department}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Team</Label>
-            <p className="text-sm text-muted-foreground">{userData?.team}</p>
+            <p className="text-sm text-muted-foreground">{userData?.employeeInfo.team}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Employment Status</Label>
-            <p className="text-sm text-muted-foreground">{userData?.employeeStatus}</p>
+            <p className="text-sm text-muted-foreground">{userData?.employeeInfo.employeeStatus}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Reporting Manager</Label>
-            <p className="text-sm text-muted-foreground">{userData?.reportingManagerId}</p>
+            <p className="text-sm text-muted-foreground">{userData?.employeeInfo.reportingManagerId}</p>
           </div>
         </CardContent>
       </Card>
@@ -277,19 +288,19 @@ export function ProfileTab() {
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label className="font-semibold">Bank Name</Label>
-            <p className="text-sm text-muted-foreground">{userData?.bankDetails?.bankName}</p>
+            <p className="text-sm text-muted-foreground">{userData?.paymentInfo.bankDetails.bankName}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Branch Name</Label>
-            <p className="text-sm text-muted-foreground">{userData?.bankDetails?.branchName}</p>
+            <p className="text-sm text-muted-foreground">{userData?.paymentInfo.bankDetails.branchName}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">Account Number</Label>
-            <p className="text-sm text-muted-foreground">{userData?.bankDetails?.accountNumber}</p>
+            <p className="text-sm text-muted-foreground">{userData?.paymentInfo.bankDetails.accountNumber}</p>
           </div>
           <div className="space-y-2">
             <Label className="font-semibold">TIN</Label>
-            <p className="text-sm text-muted-foreground">{userData?.tin}</p>
+            <p className="text-sm text-muted-foreground">{userData?.paymentInfo.tin}</p>
           </div>
         </CardContent>
       </Card>
@@ -307,40 +318,17 @@ export function ProfileTab() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const formData = new FormData(e.currentTarget);
-                const name = formData.get("name")?.toString();
-                const phone = formData.get("phone")?.toString();
-                const emergencyContact = formData.get("emergencyContact")?.toString();
-                const presentAddress = formData.get("presentAddress")?.toString();
-                const permanentAddress = formData.get("permanentAddress")?.toString();
-                const dateOfBirth = formData.get("dateOfBirth")?.toString();
-                const gender = formData.get("gender")?.toString();
-                const bloodGroup = formData.get("bloodGroup")?.toString();
-
-                // Validate required fields
-                if (!name || !phone || !dateOfBirth || !gender || !bloodGroup) {
-                  console.error('Missing required fields');
-                  return;
-                }
-
-                // Ensure date is in YYYY-MM-DD format
-                const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-                if (!dateRegex.test(dateOfBirth)) {
-                  console.error('Invalid date format');
-                  return;
-                }
-
-                const personalInfo: PersonalInfo = {
-                  name,
-                  phone,
-                  emergencyContact: emergencyContact || '',
-                  presentAddress: presentAddress || '',
-                  permanentAddress: permanentAddress || '',
-                  dateOfBirth,
-                  gender: gender as Gender,
-                  bloodGroup: bloodGroup as BloodGroup,
+                const personalInfo: PersonalInfoFormData = {
+                  name: formData.get("name")?.toString() || "",
+                  phone: formData.get("phone")?.toString() || "",
+                  emergencyContact: formData.get("emergencyContact")?.toString() || "",
+                  presentAddress: formData.get("presentAddress")?.toString() || "",
+                  permanentAddress: formData.get("permanentAddress")?.toString() || "",
+                  dateOfBirth: formData.get("dateOfBirth")?.toString() || "",
+                  gender: formData.get("gender")?.toString() as Gender,
+                  bloodGroup: formData.get("bloodGroup")?.toString() as BloodGroup,
                 };
 
-                console.log('Submitting personal info:', personalInfo);
                 handleSubmit("personal", personalInfo);
               }}
               className="space-y-4"
@@ -351,7 +339,7 @@ export function ProfileTab() {
                   <Input
                     id="name"
                     name="name"
-                    defaultValue={userData?.name}
+                    defaultValue={userData?.personalInfo.name}
                     required
                   />
                 </div>
@@ -360,7 +348,7 @@ export function ProfileTab() {
                   <Input
                     id="phone"
                     name="phone"
-                    defaultValue={userData?.phone}
+                    defaultValue={userData?.personalInfo.phone}
                     required
                   />
                 </div>
@@ -369,7 +357,7 @@ export function ProfileTab() {
                   <Input
                     id="emergencyContact"
                     name="emergencyContact"
-                    defaultValue={userData?.emergencyContact}
+                    defaultValue={userData?.personalInfo.emergencyContact}
                   />
                 </div>
                 <div className="space-y-2">
@@ -377,7 +365,7 @@ export function ProfileTab() {
                   <Input
                     id="presentAddress"
                     name="presentAddress"
-                    defaultValue={userData?.presentAddress}
+                    defaultValue={userData?.personalInfo.presentAddress}
                   />
                 </div>
                 <div className="space-y-2">
@@ -385,7 +373,7 @@ export function ProfileTab() {
                   <Input
                     id="permanentAddress"
                     name="permanentAddress"
-                    defaultValue={userData?.permanentAddress}
+                    defaultValue={userData?.personalInfo.permanentAddress}
                   />
                 </div>
                 <div className="space-y-2">
@@ -394,13 +382,13 @@ export function ProfileTab() {
                     id="dateOfBirth"
                     name="dateOfBirth"
                     type="date"
-                    defaultValue={userData?.dateOfBirth || ''}
+                    defaultValue={userData?.personalInfo.dateOfBirth}
                     required
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="gender" className="font-semibold">Gender <span className="text-red-500">*</span></Label>
-                  <Select name="gender" defaultValue={userData?.gender || "Male"} required>
+                  <Select name="gender" defaultValue={userData?.personalInfo.gender} required>
                     <SelectTrigger id="gender">
                       <SelectValue placeholder="Select gender" />
                     </SelectTrigger>
@@ -413,7 +401,7 @@ export function ProfileTab() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="bloodGroup" className="font-semibold">Blood Group <span className="text-red-500">*</span></Label>
-                  <Select name="bloodGroup" defaultValue={userData?.bloodGroup || "A+"} required>
+                  <Select name="bloodGroup" defaultValue={userData?.personalInfo.bloodGroup} required>
                     <SelectTrigger id="bloodGroup">
                       <SelectValue placeholder="Select blood group" />
                     </SelectTrigger>
@@ -446,28 +434,17 @@ export function ProfileTab() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const formData = new FormData(e.currentTarget);
-                const jobTitle = formData.get("jobTitle")?.toString();
-                const department = formData.get("department")?.toString();
-                const team = formData.get("team")?.toString();
-                const employeeStatus = formData.get("employeeStatus")?.toString();
-                const reportingManagerId = formData.get("reportingManagerId")?.toString();
-
-                // Validate required fields
-                if (!jobTitle || !department || !team || !employeeStatus || !reportingManagerId) {
-                  console.error('Missing required fields');
-                  return;
-                }
-
-                const employeeData: EmployeeInfo = {
-                  jobTitle,
-                  department,
-                  team: team as Team,
-                  employeeStatus: employeeStatus as EmployeeStatus,
-                  reportingManagerId,
+                const employeeInfo: EmployeeInfoFormData = {
+                  employeeId: userData?.employeeInfo.employeeId || '',
+                  jobTitle: formData.get("jobTitle")?.toString() || "",
+                  department: formData.get("department")?.toString() || "",
+                  team: formData.get("team")?.toString() as Team,
+                  employeeStatus: formData.get("employeeStatus")?.toString() as EmployeeStatus,
+                  reportingManagerId: formData.get("reportingManagerId")?.toString() || "",
+                  joiningDate: userData?.employeeInfo.joiningDate || ''
                 };
 
-                console.log('Submitting employee info:', employeeData);
-                handleSubmit("employee", employeeData);
+                handleSubmit("employee", employeeInfo);
               }}
               className="space-y-4"
             >
@@ -477,7 +454,7 @@ export function ProfileTab() {
                   <Input
                     id="jobTitle"
                     name="jobTitle"
-                    defaultValue={userData?.jobTitle}
+                    defaultValue={userData?.employeeInfo.jobTitle}
                     required
                   />
                 </div>
@@ -486,13 +463,13 @@ export function ProfileTab() {
                   <Input
                     id="department"
                     name="department"
-                    defaultValue={userData?.department}
+                    defaultValue={userData?.employeeInfo.department}
                     required
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="team" className="font-semibold">Team <span className="text-red-500">*</span></Label>
-                  <Select name="team" defaultValue={userData?.team} required>
+                  <Select name="team" defaultValue={userData?.employeeInfo.team} required>
                     <SelectTrigger id="team">
                       <SelectValue placeholder="Select team" />
                     </SelectTrigger>
@@ -508,7 +485,7 @@ export function ProfileTab() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="employeeStatus" className="font-semibold">Employment Status <span className="text-red-500">*</span></Label>
-                  <Select name="employeeStatus" defaultValue={userData?.employeeStatus} required>
+                  <Select name="employeeStatus" defaultValue={userData?.employeeInfo.employeeStatus} required>
                     <SelectTrigger id="employeeStatus">
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
@@ -523,7 +500,7 @@ export function ProfileTab() {
                   <Input
                     id="reportingManagerId"
                     name="reportingManagerId"
-                    defaultValue={userData?.reportingManagerId}
+                    defaultValue={userData?.employeeInfo.reportingManagerId}
                     required
                   />
                 </div>
@@ -544,14 +521,16 @@ export function ProfileTab() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const formData = new FormData(e.currentTarget);
-                handleSubmit("payment", {
+                const paymentInfo: PaymentInfoFormData = {
                   bankDetails: {
-                    bankName: formData.get("bankName") as string,
-                    branchName: formData.get("branchName") as string,
-                    accountNumber: formData.get("accountNumber") as string,
+                    bankName: formData.get("bankName")?.toString() || "",
+                    branchName: formData.get("branchName")?.toString() || "",
+                    accountNumber: formData.get("accountNumber")?.toString() || "",
                   },
-                  tin: formData.get("tin") as string,
-                });
+                  tin: formData.get("tin")?.toString() || "",
+                };
+
+                handleSubmit("payment", paymentInfo);
               }}
               className="space-y-4"
             >
@@ -561,7 +540,7 @@ export function ProfileTab() {
                   <Input
                     id="bankName"
                     name="bankName"
-                    defaultValue={userData?.bankDetails?.bankName}
+                    defaultValue={userData?.paymentInfo.bankDetails.bankName}
                     required
                   />
                 </div>
@@ -570,7 +549,7 @@ export function ProfileTab() {
                   <Input
                     id="branchName"
                     name="branchName"
-                    defaultValue={userData?.bankDetails?.branchName}
+                    defaultValue={userData?.paymentInfo.bankDetails.branchName}
                     required
                   />
                 </div>
@@ -579,7 +558,7 @@ export function ProfileTab() {
                   <Input
                     id="accountNumber"
                     name="accountNumber"
-                    defaultValue={userData?.bankDetails?.accountNumber}
+                    defaultValue={userData?.paymentInfo.bankDetails.accountNumber}
                     required
                   />
                 </div>
@@ -588,7 +567,7 @@ export function ProfileTab() {
                   <Input
                     id="tin"
                     name="tin"
-                    defaultValue={userData?.tin}
+                    defaultValue={userData?.paymentInfo.tin}
                     required
                   />
                 </div>

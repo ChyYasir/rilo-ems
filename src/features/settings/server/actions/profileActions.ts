@@ -3,150 +3,19 @@
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/auth.config";
 import connectDB from "@/lib/db";
-import User, { Gender, BloodGroup, Team, EmployeeStatus, UserRole, Currency } from "@/models/modelUser";
+import User from "@/models/modelUser";
 import { ApiError } from "@/lib/exceptions/api-error";
 import mongoose from "mongoose";
+import { 
+  PersonalInfoFormData, 
+  EmployeeInfoFormData, 
+  PaymentInfoFormData,
+  PlainUser
+} from "../../types/profile";
+import { convertToPlainObject } from "../../utils/profileUtils";
+import { getUserProfile as getProfile } from "../db/profileDb";
 
-interface PersonalInfo {
-  name: string;
-  phone: string;
-  emergencyContact: string;
-  presentAddress: string;
-  permanentAddress: string;
-  dateOfBirth: string;
-  gender: Gender;
-  bloodGroup: BloodGroup;
-}
-
-interface EmployeeInfo {
-  jobTitle: string;
-  department: string;
-  team: Team;
-  employeeStatus: EmployeeStatus;
-  reportingManagerId: string;
-}
-
-interface PaymentInfo {
-  bankDetails: {
-    bankName: string;
-    branchName: string;
-    accountNumber: string;
-  };
-  tin: string;
-}
-
-type UserResponse = {
-  _id: string;
-  employeeId: string;
-  name: string;
-  email: string;
-  phone: string;
-  emergencyContact: string;
-  presentAddress: string;
-  permanentAddress: string;
-  dateOfBirth: string;
-  gender: Gender;
-  bloodGroup: BloodGroup;
-  image?: string;
-  role: UserRole;
-  jobTitle: string;
-  department: string;
-  team?: Team;
-  joiningDate: string;
-  baseSalary: number;
-  benefits: number;
-  totalSalary: number;
-  currency: Currency;
-  employeeStatus: EmployeeStatus;
-  reportingManagerId: string;
-  bankDetails?: {
-    bankName: string;
-    branchName: string;
-    accountNumber: string;
-  };
-  tin: string;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type PlainUser = {
-  _id: mongoose.Types.ObjectId;
-  employeeId: string;
-  name: string;
-  email: string;
-  phone: string;
-  emergencyContact?: string;
-  presentAddress?: string;
-  permanentAddress?: string;
-  dateOfBirth?: Date;
-  gender: Gender;
-  bloodGroup: BloodGroup;
-  image?: string;
-  role: UserRole;
-  jobTitle: string;
-  department?: string;
-  team?: Team;
-  joiningDate: Date;
-  baseSalary: number;
-  benefits: number;
-  totalSalary: number;
-  currency: Currency;
-  employeeStatus: EmployeeStatus;
-  reportingManagerId?: string;
-  bankDetails?: {
-    bankName?: string;
-    branchName?: string;
-    accountNumber?: string;
-  };
-  tin?: string;
-  isActive: boolean;
-  createdAt?: Date;
-  updatedAt?: Date;
-};
-
-function convertToPlainObject(user: PlainUser): UserResponse {
-  // First convert all dates to ISO strings and ensure all fields are plain values
-  const plainObject = {
-    _id: user._id.toString(),
-    employeeId: user.employeeId,
-    name: user.name,
-    email: user.email,
-    phone: user.phone,
-    emergencyContact: user.emergencyContact || '',
-    presentAddress: user.presentAddress || '',
-    permanentAddress: user.permanentAddress || '',
-    dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().split('T')[0] : '',
-    gender: user.gender,
-    bloodGroup: user.bloodGroup,
-    image: user.image || '',
-    role: user.role,
-    jobTitle: user.jobTitle,
-    department: user.department || '',
-    team: user.team,
-    joiningDate: user.joiningDate ? user.joiningDate.toISOString().split('T')[0] : '',
-    baseSalary: Number(user.baseSalary),
-    benefits: Number(user.benefits),
-    totalSalary: Number(user.totalSalary),
-    currency: user.currency,
-    employeeStatus: user.employeeStatus,
-    reportingManagerId: user.reportingManagerId || '',
-    bankDetails: user.bankDetails ? {
-      bankName: user.bankDetails.bankName || '',
-      branchName: user.bankDetails.branchName || '',
-      accountNumber: user.bankDetails.accountNumber || '',
-    } : undefined,
-    tin: user.tin || '',
-    isActive: Boolean(user.isActive),
-    createdAt: user.createdAt ? user.createdAt.toISOString() : '',
-    updatedAt: user.updatedAt ? user.updatedAt.toISOString() : '',
-  };
-
-  // Ensure we're returning a plain object by using JSON parse/stringify
-  return JSON.parse(JSON.stringify(plainObject));
-}
-
-function validatePersonalInfo(data: unknown): data is PersonalInfo {
+function validatePersonalInfo(data: unknown): data is PersonalInfoFormData {
   console.log('Raw data received in validation:', JSON.stringify(data, null, 2));
   
   if (!data || typeof data !== 'object') {
@@ -237,7 +106,7 @@ function validatePersonalInfo(data: unknown): data is PersonalInfo {
   }
 }
 
-function validateEmployeeInfo(data: unknown): data is EmployeeInfo {
+function validateEmployeeInfo(data: unknown): data is EmployeeInfoFormData {
   console.log('Raw employee data received:', JSON.stringify(data, null, 2));
   
   if (!data || typeof data !== 'object') {
@@ -305,8 +174,8 @@ function validateEmployeeInfo(data: unknown): data is EmployeeInfo {
   }
 }
 
-function validatePaymentInfo(data: unknown): data is PaymentInfo {
-  const d = data as PaymentInfo;
+function validatePaymentInfo(data: unknown): data is PaymentInfoFormData {
+  const d = data as PaymentInfoFormData;
   return (
     d.bankDetails &&
     typeof d.bankDetails.bankName === 'string' &&
@@ -316,7 +185,7 @@ function validatePaymentInfo(data: unknown): data is PaymentInfo {
   );
 }
 
-export async function updatePersonalInfo(data: PersonalInfo) {
+export async function updatePersonalInfo(data: PersonalInfoFormData) {
   try {
     await connectDB();
     const session = await getServerSession(authConfig);
@@ -395,7 +264,7 @@ export async function updatePersonalInfo(data: PersonalInfo) {
   }
 }
 
-export async function updateEmployeeInfo(data: EmployeeInfo) {
+export async function updateEmployeeInfo(data: EmployeeInfoFormData) {
   try {
     await connectDB();
     const session = await getServerSession(authConfig);
@@ -468,7 +337,7 @@ export async function updateEmployeeInfo(data: EmployeeInfo) {
   }
 }
 
-export async function updatePaymentInfo(data: PaymentInfo) {
+export async function updatePaymentInfo(data: PaymentInfoFormData) {
   try {
     await connectDB();
     const session = await getServerSession(authConfig);
@@ -515,35 +384,4 @@ export async function updatePaymentInfo(data: PaymentInfo) {
   }
 }
 
-export async function getUserProfile() {
-  try {
-    await connectDB();
-    const session = await getServerSession(authConfig);
-
-    if (!session) {
-      throw new ApiError(401, "Unauthorized");
-    }
-
-    const user = await User.findOne(
-      { email: session.user.email },
-      {},
-      { lean: true }
-    ) as PlainUser | null;
-
-    if (!user) {
-      throw new ApiError(404, "User not found");
-    }
-
-    const responseData = convertToPlainObject(user);
-    const response = {
-      success: true,
-      data: responseData
-    };
-
-    return JSON.parse(JSON.stringify(response));
-  } catch (error) {
-    console.error('Get user profile error:', error);
-    if (error instanceof ApiError) throw error;
-    throw new ApiError(500, "Failed to fetch user profile");
-  }
-} 
+export const getUserProfile = getProfile; 
