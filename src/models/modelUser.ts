@@ -26,34 +26,6 @@ export type Team =
   | "Product"
   | "Management";
 
-export interface PersonalInfo {
-  name: string;
-  phone: string;
-  emergencyContact: string;
-  presentAddress: string;
-  permanentAddress: string;
-  dateOfBirth: Date;
-  gender: Gender;
-  bloodGroup: BloodGroup;
-}
-
-export interface EmployeeInfo {
-  jobTitle: string;
-  department: string;
-  team: Team;
-  employeeStatus: EmployeeStatus;
-  reportingManagerId: string;
-}
-
-export interface PaymentInfo {
-  bankDetails: {
-    bankName: string;
-    branchName: string;
-    accountNumber: string;
-  };
-  tin: string;
-}
-
 export interface IUser {
   _id: mongoose.Types.ObjectId;
   employeeId: string;
@@ -71,7 +43,7 @@ export interface IUser {
   role: UserRole;
   jobTitle: string;
   department?: string;
-  team?: Team;
+  team?: Team; // Add team to the schema
   joiningDate: Date;
   baseSalary: number;
   benefits: number;
@@ -169,7 +141,7 @@ const userSchema = new mongoose.Schema<IUser>(
 // Pre-save middleware to generate unique employee ID
 userSchema.pre("save", async function (next) {
   if (!this.employeeId) {
-    this.employeeId = await generateUniqueEmployeeId(this.constructor as typeof User);
+    this.employeeId = await generateUniqueEmployeeId(this.constructor);
   }
   next();
 });
