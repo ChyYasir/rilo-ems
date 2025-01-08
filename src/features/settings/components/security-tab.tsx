@@ -161,6 +161,8 @@ export function SecurityTab() {
           </div>
         </div>
       </div>
+
+      {loading && <LoaderComponent />}
     </div>
   );
 } 

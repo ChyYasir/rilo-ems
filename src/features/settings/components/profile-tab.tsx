@@ -59,8 +59,10 @@ export function ProfileTab() {
           // Safely access nested objects
           const personalInfo = response.data.personalInfo || {};
           const employeeInfo = response.data.employeeInfo || {};
-          const paymentInfo = response.data.paymentInfo || {};
-          const bankDetails = paymentInfo.bankDetails || {};
+          const paymentInfo = response.data.paymentInfo || { bankDetails: { bankName: '', branchName: '', accountNumber: '' }, tin: '' };
+          const bankDetails = paymentInfo?.bankDetails || { bankName: '', branchName: '', accountNumber: '' };
+          console.log('Payment Info:', paymentInfo);
+          console.log('Bank Details:', bankDetails);
 
           // Log each part of the data for debugging
           console.log('Personal Info:', personalInfo);
@@ -74,26 +76,24 @@ export function ProfileTab() {
             role: response.data.role || '',
             isActive: response.data.isActive || false,
             personalInfo: {
-              name: personalInfo.name || '',
-              phone: personalInfo.phone || '',
-              emergencyContact: personalInfo.emergencyContact || '',
-              presentAddress: personalInfo.presentAddress || '',
-              permanentAddress: personalInfo.permanentAddress || '',
-              dateOfBirth: personalInfo.dateOfBirth ?
-                new Date(personalInfo.dateOfBirth).toISOString().split('T')[0] : '',
-              gender: personalInfo.gender || 'Male',
-              bloodGroup: personalInfo.bloodGroup || 'A+',
-              image: personalInfo.image || ''
+              name: personalInfo?.name || '',
+              phone: personalInfo?.phone || '',
+              emergencyContact: personalInfo?.emergencyContact || '',
+              presentAddress: personalInfo?.presentAddress || '',
+              permanentAddress: personalInfo?.permanentAddress || '',
+              dateOfBirth: personalInfo?.dateOfBirth ? new Date(personalInfo.dateOfBirth).toISOString().split('T')[0] : '',
+              gender: personalInfo?.gender || 'Male',
+              bloodGroup: personalInfo?.bloodGroup || 'A+',
+              image: personalInfo?.image || ''
             },
             employeeInfo: {
-              employeeId: employeeInfo.employeeId || '',
-              jobTitle: employeeInfo.jobTitle || '',
-              department: employeeInfo.department || '',
-              team: employeeInfo.team || 'Frontend',
-              employeeStatus: employeeInfo.employeeStatus || 'Full-Time',
-              reportingManagerId: employeeInfo.reportingManagerId || '',
-              joiningDate: employeeInfo.joiningDate ?
-                new Date(employeeInfo.joiningDate).toISOString().split('T')[0] : ''
+              employeeId: employeeInfo?.employeeId || '',
+              jobTitle: employeeInfo?.jobTitle || '',
+              department: employeeInfo?.department || '',
+              team: employeeInfo?.team || 'Frontend',
+              employeeStatus: employeeInfo?.employeeStatus || 'Full-Time',
+              reportingManagerId: employeeInfo?.reportingManagerId || '',
+              joiningDate: employeeInfo?.joiningDate ? new Date(employeeInfo.joiningDate).toISOString().split('T')[0] : ''
             },
             paymentInfo: {
               bankDetails: {
@@ -101,7 +101,7 @@ export function ProfileTab() {
                 branchName: bankDetails?.branchName || '',
                 accountNumber: bankDetails?.accountNumber || ''
               },
-              tin: paymentInfo.tin || ''
+              tin: paymentInfo?.tin || ''
             },
             createdAt: response.data.createdAt || '',
             updatedAt: response.data.updatedAt || ''
@@ -158,6 +158,7 @@ export function ProfileTab() {
           break;
       }
       if (response?.success && response.data) {
+        console.log('Updated User Data:', response.data);
         const updatedData: UserFormData = {
           ...userData!,
           personalInfo: {
@@ -168,16 +169,30 @@ export function ProfileTab() {
             ...response.data.employeeInfo,
             joiningDate: response.data.employeeInfo?.joiningDate ? response.data.employeeInfo.joiningDate.toString().split('T')[0] : ''
           },
-          paymentInfo: response.data.paymentInfo
+          paymentInfo: {
+            bankDetails: {
+              bankName: response.data.paymentInfo?.bankDetails?.bankName || '',
+              branchName: response.data.paymentInfo?.bankDetails?.branchName || '',
+              accountNumber: response.data.paymentInfo?.bankDetails?.accountNumber || ''
+            },
+            tin: response.data.paymentInfo?.tin || ''
+          }
         };
+        console.log('Constructed Updated Data:', updatedData);
         setUserData(updatedData);
         setEditMode(null);
+      } else {
+        console.error('Failed to update user data:', response);
       }
     } catch (error) {
       console.error(`Failed to update ${type} information:`, error);
     }
     setLoading(false);
   };
+
+  if (!userData) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="space-y-6">
@@ -584,6 +599,8 @@ export function ProfileTab() {
           )}
         </DialogContent>
       </Dialog>
+
+      {loading && <div>Loading...</div>}
     </div>
   );
 } 

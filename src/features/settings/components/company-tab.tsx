@@ -903,6 +903,8 @@ export function CompanyTab() {
         itemType={deleteDialog.itemType}
         itemName={deleteDialog.itemName}
       />
+
+      {loading && <div>Loading...</div>}
     </div>
   );
 } 
