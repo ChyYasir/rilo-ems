@@ -37,6 +37,7 @@ import {
   deleteTeam,
 } from "../server/actions/companyActions";
 import { useToast } from "@/hooks/use-toast";
+import { Loader } from "@/components/ui/loader";
 
 interface CompanyInfo {
   name: string;
@@ -904,7 +905,7 @@ export function CompanyTab() {
         itemName={deleteDialog.itemName}
       />
 
-      {loading && <div>Loading...</div>}
+      {loading && <Loader />}
     </div>
   );
 } 

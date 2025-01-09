@@ -8,6 +8,7 @@ import { NotificationSettingsState } from "../types/notification";
 import { getNotificationSettings, updateNotificationSettings } from "../server/actions/notificationActions";
 import { useToast } from "@/hooks/use-toast";
 import { ApiError } from "@/lib/exceptions/api-error";
+import { Loader } from "@/components/ui/loader";
 
 export function NotificationsTab() {
   const [state, setState] = useState<NotificationSettingsState>({
@@ -153,7 +154,7 @@ export function NotificationsTab() {
         </Button>
       </div>
 
-      {state.loading && <div>Loading...</div>}
+      {state.loading && <Loader />}
     </form>
   );
 } 

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { changePassword } from "../server/actions/securityActions";
 import { useToast } from "@/hooks/use-toast";
 import { PasswordChangeResponse } from "../types/security";
+import { Loader } from "@/components/ui/loader";
 
 export function SecurityTab() {
   const [loading, setLoading] = useState(false);
@@ -162,7 +163,7 @@ export function SecurityTab() {
         </div>
       </div>
 
-      {loading && <LoaderComponent />}
+      {loading && <Loader />}
     </div>
   );
 } 

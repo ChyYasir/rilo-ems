@@ -31,6 +31,7 @@ import {
   Team,
   EmployeeStatus
 } from "../types/profile";
+import { Loader } from "@/components/ui/loader";
 
 interface UserFormData extends ProfileFormData {
   _id: string;
@@ -600,7 +601,7 @@ export function ProfileTab() {
         </DialogContent>
       </Dialog>
 
-      {loading && <div>Loading...</div>}
+      {loading && <Loader />}
     </div>
   );
 } 
