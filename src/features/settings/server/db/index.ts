@@ -2,9 +2,9 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/auth.config";
 import connectDB from "@/lib/db";
 import { ApiError } from "@/lib/exceptions/api-error";
-import SmtpSettings from "@/features/settings/server/models/smtp";
+import { SmtpSettings } from "@/features/settings/server/models/smtp";
 import User, { IUser } from "@/models/modelUser";
-import NotificationSettings, { INotificationSettings } from "../models/notification";
+import { NotificationSettings } from "../models/notification";
 
 export async function getSmtpSettings() {
   try {
@@ -108,7 +108,7 @@ export async function getNotificationSettings() {
       throw new ApiError(401, "You must be logged in to view notification settings");
     }
 
-    const settings = await NotificationSettings.findOne({ userId: session.user.id }).lean<INotificationSettings>();
+    const settings = await NotificationSettings.findOne({ userId: session.user.id }).lean();
     return {
       success: true,
       data: settings || {

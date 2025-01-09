@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useEffect, useState } from "react";
 import { NotificationSettingsState } from "../types/notification";
-import { getNotificationSettings, updateNotificationSettings } from "../server/actions/notificationActions";
+import { fetchNotificationSettings, updateNotificationSettings } from "../server/actions/notificationActions";
 import { useToast } from "@/hooks/use-toast";
 import { ApiError } from "@/lib/exceptions/api-error";
 import { Loader } from "@/components/ui/loader";
@@ -24,7 +24,7 @@ export function NotificationsTab() {
   const fetchSettings = async () => {
     setState(prev => ({ ...prev, loading: true }));
     try {
-      const response = await getNotificationSettings();
+      const response = await fetchNotificationSettings();
       if (response.success && response.data) {
         setState(prev => ({
           ...prev,
