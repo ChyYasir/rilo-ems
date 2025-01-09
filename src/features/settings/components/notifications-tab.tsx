@@ -25,10 +25,12 @@ export function NotificationsTab() {
     setState(prev => ({ ...prev, loading: true }));
     try {
       const response = await fetchNotificationSettings();
+      console.log("Raw response:", response);
+      console.log("Response data:", response.data);
       if (response.success && response.data) {
         setState(prev => ({
           ...prev,
-          settings: response.data || [],
+          settings: response.data.settings || [],
           error: undefined
         }));
       } else {
@@ -60,32 +62,44 @@ export function NotificationsTab() {
   };
 
   const handleToggle = (id: string, type: "email" | "push") => {
-    setState(prev => ({
-      ...prev,
-      settings: prev.settings.map(setting => {
+    console.log(`Toggle ${type} for setting ${id} - Before update:`, state.settings);
+    setState(prev => {
+      const newSettings = prev.settings.map(setting => {
         if (setting.id === id) {
-          return {
+          const updatedSetting = {
             ...setting,
             [type === "email" ? "emailEnabled" : "pushEnabled"]: !setting[type === "email" ? "emailEnabled" : "pushEnabled"],
           };
+          console.log('Updated setting:', updatedSetting);
+          return updatedSetting;
         }
         return setting;
-      })
-    }));
+      });
+      console.log('New settings state:', newSettings);
+      return { ...prev, settings: newSettings };
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('Submit started - Current state:', state);
     setState(prev => ({ ...prev, loading: true }));
+
     try {
+      console.log("Submitting settings to server:", state.settings);
       const response = await updateNotificationSettings(state.settings);
+      console.log("Server response:", response);
+
       if (response.success) {
         setState(prev => ({ ...prev, error: undefined }));
         toast({
           title: "Success",
           description: "Notification settings updated successfully",
         });
+        console.log("Fetching fresh settings after update");
+        await fetchSettings();
       } else {
+        console.error("Update failed:", response.message);
         setState(prev => ({ ...prev, error: response.message }));
         toast({
           title: "Error",
@@ -107,13 +121,14 @@ export function NotificationsTab() {
       });
     } finally {
       setState(prev => ({ ...prev, loading: false }));
+      console.log('Final state after submit:', state);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-6">
-        {state.settings.map((setting) => (
+        {Array.isArray(state.settings) && state.settings.map((setting) => (
           <div
             key={setting.id}
             className="flex flex-col space-y-4 rounded-lg border p-4"

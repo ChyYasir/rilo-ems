@@ -6,6 +6,7 @@ import connectDB from "@/lib/db";
 import { NotificationSettings } from "../models/notification";
 import { ApiError } from "@/lib/exceptions/api-error";
 import { getNotificationSettings } from "../db/index";
+import { NotificationSetting, UpdateNotificationSettingsResponse } from "../../types/notification";
 
 export async function updateNotificationSettings(
   settings: NotificationSetting[]
@@ -14,14 +15,19 @@ export async function updateNotificationSettings(
   
   try {
     session = await getServerSession(authConfig);
-    if (!session?.user?.email) {
+    console.log("Session data:", session);
+    
+    if (!session?.user?.id) {
+      console.error("No user ID in session");
       throw new ApiError(401, "Unauthorized");
     }
 
     await connectDB();
+    console.log("Connected to DB, updating settings for user:", session.user.id);
+    console.log("Settings to update:", JSON.stringify(settings, null, 2));
 
     const updatedDoc = await NotificationSettings.findOneAndUpdate(
-      { userId: session.user.email },
+      { userId: session.user.id },
       { 
         $set: { 
           settings: settings.map((setting: NotificationSetting) => ({
@@ -42,7 +48,10 @@ export async function updateNotificationSettings(
       }
     );
 
+    console.log("Database response:", JSON.stringify(updatedDoc, null, 2));
+
     if (!updatedDoc) {
+      console.error("No document returned from database update");
       throw new ApiError(500, "Failed to update settings");
     }
 
@@ -51,7 +60,7 @@ export async function updateNotificationSettings(
       message: "Settings updated successfully" 
     };
   } catch (error) {
-    console.error("Error updating notification settings:", error);
+    console.error("Error in updateNotificationSettings:", error);
     if (error instanceof ApiError) throw error;
     throw new ApiError(500, "Failed to update notification settings");
   }
@@ -60,7 +69,13 @@ export async function updateNotificationSettings(
 export async function fetchNotificationSettings() {
   try {
     const response = await getNotificationSettings();
-    return response;
+    const plainResponse = JSON.parse(JSON.stringify(response));
+    if (!plainResponse.data) {
+      plainResponse.data = { settings: [] };
+    } else if (!Array.isArray(plainResponse.data.settings)) {
+      plainResponse.data.settings = [];
+    }
+    return plainResponse;
   } catch (error) {
     console.error("Error fetching notification settings:", error);
     throw error;

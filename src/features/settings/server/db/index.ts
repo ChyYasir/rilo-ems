@@ -6,6 +6,20 @@ import { SmtpSettings } from "@/features/settings/server/models/smtp";
 import User, { IUser } from "@/models/modelUser";
 import { NotificationSettings } from "../models/notification";
 
+// Define a proper type for the settings
+interface NotificationSetting {
+  id: string;
+  title: string;
+  description: string;
+  emailEnabled: boolean;
+  pushEnabled: boolean;
+}
+
+interface NotificationSettingsDocument {
+  _id: string;
+  settings: NotificationSetting[];
+}
+
 export async function getSmtpSettings() {
   try {
     await connectDB();
@@ -108,7 +122,16 @@ export async function getNotificationSettings() {
       throw new ApiError(401, "You must be logged in to view notification settings");
     }
 
-    const settings = await NotificationSettings.findOne({ userId: session.user.id }).lean();
+    const settings = await NotificationSettings.findOne({ userId: session.user.id }).lean<NotificationSettingsDocument>();
+    if (settings) {
+      // Convert MongoDB ObjectIDs to strings
+      settings._id = settings._id.toString();
+      settings.settings = settings.settings.map(setting => ({
+        ...setting,
+        id: setting.id.toString(),
+      }));
+    }
+
     return {
       success: true,
       data: settings || {
