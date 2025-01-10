@@ -49,87 +49,87 @@ export function ProfileTab() {
   const [userData, setUserData] = useState<UserFormData | null>(null);
   const [editMode, setEditMode] = useState<"personal" | "employee" | "payment" | null>(null);
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        setInitialLoading(true);
-        const response = await getUserProfile();
-        console.log('User Profile Response:', response);
+  const fetchUserData = async () => {
+    try {
+      setInitialLoading(true);
+      const response = await getUserProfile();
+      console.log('User Profile Response:', response);
 
-        if (response?.success && response?.data) {
-          console.log('Raw User Data:', response.data);
+      if (response?.success && response?.data) {
+        console.log('Raw User Data:', response.data);
 
-          // Safely access nested objects
-          const personalInfo = response.data.personalInfo || {};
-          const employeeInfo = response.data.employeeInfo || {};
-          const paymentInfo = response.data.paymentInfo || { bankDetails: { bankName: '', branchName: '', accountNumber: '' }, tin: '' };
-          const bankDetails = paymentInfo?.bankDetails || { bankName: '', branchName: '', accountNumber: '' };
-          console.log('Payment Info:', paymentInfo);
-          console.log('Bank Details:', bankDetails);
+        // Safely access nested objects
+        const personalInfo = response.data.personalInfo || {};
+        const employeeInfo = response.data.employeeInfo || {};
+        const paymentInfo = response.data.paymentInfo || { bankDetails: { bankName: '', branchName: '', accountNumber: '' }, tin: '' };
+        const bankDetails = paymentInfo?.bankDetails || { bankName: '', branchName: '', accountNumber: '' };
+        console.log('Payment Info:', paymentInfo);
+        console.log('Bank Details:', bankDetails);
 
-          // Log each part of the data for debugging
-          console.log('Personal Info:', personalInfo);
-          console.log('Employee Info:', employeeInfo);
-          console.log('Payment Info:', paymentInfo);
-          console.log('Bank Details:', bankDetails);
+        // Log each part of the data for debugging
+        console.log('Personal Info:', personalInfo);
+        console.log('Employee Info:', employeeInfo);
+        console.log('Payment Info:', paymentInfo);
+        console.log('Bank Details:', bankDetails);
 
-          const data: UserFormData = {
-            _id: response.data._id || '',
-            email: response.data.email || '',
-            role: response.data.role || '',
-            isActive: response.data.isActive || false,
-            personalInfo: {
-              name: personalInfo?.name || '',
-              phone: personalInfo?.phone || '',
-              emergencyContact: personalInfo?.emergencyContact || '',
-              presentAddress: personalInfo?.presentAddress || '',
-              permanentAddress: personalInfo?.permanentAddress || '',
-              dateOfBirth: personalInfo?.dateOfBirth ? new Date(personalInfo.dateOfBirth).toISOString().split('T')[0] : '',
-              gender: personalInfo?.gender || 'Male',
-              bloodGroup: personalInfo?.bloodGroup || 'A+',
-              image: personalInfo?.image || ''
+        const data: UserFormData = {
+          _id: response.data._id || '',
+          email: response.data.email || '',
+          role: response.data.role || '',
+          isActive: response.data.isActive || false,
+          personalInfo: {
+            name: personalInfo?.name || '',
+            phone: personalInfo?.phone || '',
+            emergencyContact: personalInfo?.emergencyContact || '',
+            presentAddress: personalInfo?.presentAddress || '',
+            permanentAddress: personalInfo?.permanentAddress || '',
+            dateOfBirth: personalInfo?.dateOfBirth ? new Date(personalInfo.dateOfBirth).toISOString().split('T')[0] : '',
+            gender: personalInfo?.gender || 'Male',
+            bloodGroup: personalInfo?.bloodGroup || 'A+',
+            image: personalInfo?.image || ''
+          },
+          employeeInfo: {
+            employeeId: employeeInfo?.employeeId || '',
+            jobTitle: employeeInfo?.jobTitle || '',
+            department: employeeInfo?.department || '',
+            team: employeeInfo?.team || 'Frontend',
+            employeeStatus: employeeInfo?.employeeStatus || 'Full-Time',
+            reportingManagerId: employeeInfo?.reportingManagerId || '',
+            joiningDate: employeeInfo?.joiningDate ? new Date(employeeInfo.joiningDate).toISOString().split('T')[0] : ''
+          },
+          paymentInfo: {
+            bankDetails: {
+              bankName: bankDetails?.bankName || '',
+              branchName: bankDetails?.branchName || '',
+              accountNumber: bankDetails?.accountNumber || ''
             },
-            employeeInfo: {
-              employeeId: employeeInfo?.employeeId || '',
-              jobTitle: employeeInfo?.jobTitle || '',
-              department: employeeInfo?.department || '',
-              team: employeeInfo?.team || 'Frontend',
-              employeeStatus: employeeInfo?.employeeStatus || 'Full-Time',
-              reportingManagerId: employeeInfo?.reportingManagerId || '',
-              joiningDate: employeeInfo?.joiningDate ? new Date(employeeInfo.joiningDate).toISOString().split('T')[0] : ''
-            },
-            paymentInfo: {
-              bankDetails: {
-                bankName: bankDetails?.bankName || '',
-                branchName: bankDetails?.branchName || '',
-                accountNumber: bankDetails?.accountNumber || ''
-              },
-              tin: paymentInfo?.tin || ''
-            },
-            createdAt: response.data.createdAt || '',
-            updatedAt: response.data.updatedAt || ''
-          };
+            tin: paymentInfo?.tin || ''
+          },
+          createdAt: response.data.createdAt || '',
+          updatedAt: response.data.updatedAt || ''
+        };
 
-          // Log the constructed data for debugging
-          console.log('Constructed User Data:', data);
+        // Log the constructed data for debugging
+        console.log('Constructed User Data:', data);
 
-          // Ensure userData is set only if all required fields are present
-          if (data.personalInfo.dateOfBirth && data.employeeInfo.joiningDate) {
-            setUserData(data);
-          } else {
-            console.warn('Some user data fields are missing, but setting available data:', data);
-            setUserData(data);
-          }
+        // Ensure userData is set only if all required fields are present
+        if (data.personalInfo.dateOfBirth && data.employeeInfo.joiningDate) {
+          setUserData(data);
         } else {
-          console.error('Failed to get user data:', response);
+          console.warn('Some user data fields are missing, but setting available data:', data);
+          setUserData(data);
         }
-      } catch (error) {
-        console.error("Failed to fetch user data:", error);
-      } finally {
-        setInitialLoading(false);
+      } else {
+        console.error('Failed to get user data:', response);
       }
-    };
+    } catch (error) {
+      console.error("Failed to fetch user data:", error);
+    } finally {
+      setInitialLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchUserData();
   }, []);
 
@@ -163,34 +163,13 @@ export function ProfileTab() {
           break;
       }
       if (response?.success && response.data) {
-        console.log('Updated User Data:', response.data);
-        const updatedData: UserFormData = {
-          ...userData!,
-          personalInfo: {
-            ...response.data.personalInfo,
-            dateOfBirth: response.data.personalInfo?.dateOfBirth ? response.data.personalInfo.dateOfBirth.toString().split('T')[0] : ''
-          },
-          employeeInfo: {
-            ...response.data.employeeInfo,
-            joiningDate: response.data.employeeInfo?.joiningDate ? response.data.employeeInfo.joiningDate.toString().split('T')[0] : ''
-          },
-          paymentInfo: {
-            bankDetails: {
-              bankName: response.data.paymentInfo?.bankDetails?.bankName || '',
-              branchName: response.data.paymentInfo?.bankDetails?.branchName || '',
-              accountNumber: response.data.paymentInfo?.bankDetails?.accountNumber || ''
-            },
-            tin: response.data.paymentInfo?.tin || ''
-          }
-        };
-        console.log('Constructed Updated Data:', updatedData);
-        setUserData(updatedData);
+        await fetchUserData();
         setEditMode(null);
       } else {
         console.error('Failed to update user data:', response);
       }
     } catch (error) {
-      console.error(`Failed to update ${type} information:`, error);
+      console.error(`Failed to update information:`, error);
     } finally {
       setOperationLoading(false);
     }
