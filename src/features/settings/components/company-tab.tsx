@@ -132,38 +132,38 @@ export function CompanyTab() {
   });
   const { toast } = useToast();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setInitialLoading(true);
-        const [companyResponse, departmentsResponse, teamsResponse] = await Promise.all([
-          getCompanyInfo(),
-          getDepartments(),
-          getTeams(),
-        ]);
+  const fetchData = async () => {
+    try {
+      setInitialLoading(true);
+      const [companyResponse, departmentsResponse, teamsResponse] = await Promise.all([
+        getCompanyInfo(),
+        getDepartments(),
+        getTeams(),
+      ]);
 
-        if (companyResponse.success && companyResponse.data) {
-          const companyDataWithEmail = {
-            ...companyResponse.data,
-            email: 'it@rilogroup.com'
-          };
-          setCompanyData(companyDataWithEmail);
-        }
-        if (departmentsResponse.success && departmentsResponse.data) {
-          console.log('Departments data:', departmentsResponse.data);
-          setDepartments(departmentsResponse.data);
-        }
-        if (teamsResponse.success && teamsResponse.data) {
-          console.log('Teams data:', teamsResponse.data);
-          setTeams(teamsResponse.data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch data:", error);
-      } finally {
-        setInitialLoading(false);
+      if (companyResponse.success && companyResponse.data) {
+        const companyDataWithEmail = {
+          ...companyResponse.data,
+          email: 'it@rilogroup.com'
+        };
+        setCompanyData(companyDataWithEmail);
       }
-    };
+      if (departmentsResponse.success && departmentsResponse.data) {
+        console.log('Departments data:', departmentsResponse.data);
+        setDepartments(departmentsResponse.data);
+      }
+      if (teamsResponse.success && teamsResponse.data) {
+        console.log('Teams data:', teamsResponse.data);
+        setTeams(teamsResponse.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+    } finally {
+      setInitialLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchData();
   }, []);
 
