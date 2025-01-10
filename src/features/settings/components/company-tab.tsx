@@ -406,6 +406,14 @@ export function CompanyTab() {
 
   const isAdminOrHR = session?.user?.role?.toUpperCase() === "ADMIN" || session?.user?.role?.toUpperCase() === "HR";
 
+  if (!companyData) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Debug information */}

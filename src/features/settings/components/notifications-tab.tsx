@@ -128,39 +128,45 @@ export function NotificationsTab() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-6">
-        {Array.isArray(state.settings) && state.settings.map((setting) => (
-          <div
-            key={setting.id}
-            className="flex flex-col space-y-4 rounded-lg border p-4"
-          >
-            <div>
-              <h4 className="font-medium">{setting.title}</h4>
-              <p className="text-sm text-muted-foreground">
-                {setting.description}
-              </p>
-            </div>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id={`${setting.id}-email`}
-                    checked={setting.emailEnabled}
-                    onCheckedChange={() => handleToggle(setting.id, "email")}
-                  />
-                  <Label htmlFor={`${setting.id}-email`}>Email</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id={`${setting.id}-push`}
-                    checked={setting.pushEnabled}
-                    onCheckedChange={() => handleToggle(setting.id, "push")}
-                  />
-                  <Label htmlFor={`${setting.id}-push`}>Push</Label>
+        {state.loading ? (
+          <div className="flex justify-center items-center min-h-[200px]">
+            <Loader />
+          </div>
+        ) : (
+          Array.isArray(state.settings) && state.settings.map((setting) => (
+            <div
+              key={setting.id}
+              className="flex flex-col space-y-4 rounded-lg border p-4"
+            >
+              <div>
+                <h4 className="font-medium">{setting.title}</h4>
+                <p className="text-sm text-muted-foreground">
+                  {setting.description}
+                </p>
+              </div>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id={`${setting.id}-email`}
+                      checked={setting.emailEnabled}
+                      onCheckedChange={() => handleToggle(setting.id, "email")}
+                    />
+                    <Label htmlFor={`${setting.id}-email`}>Email</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id={`${setting.id}-push`}
+                      checked={setting.pushEnabled}
+                      onCheckedChange={() => handleToggle(setting.id, "push")}
+                    />
+                    <Label htmlFor={`${setting.id}-push`}>Push</Label>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
 
       <div className="flex justify-end">
@@ -168,8 +174,6 @@ export function NotificationsTab() {
           {state.loading ? "Saving..." : "Save Changes"}
         </Button>
       </div>
-
-      {state.loading && <Loader />}
     </form>
   );
 } 

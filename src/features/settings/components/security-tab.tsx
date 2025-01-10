@@ -4,16 +4,43 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { changePassword } from "../server/actions/securityActions";
 import { useToast } from "@/hooks/use-toast";
 import { PasswordChangeResponse } from "../types/security";
 import { Loader } from "@/components/ui/loader";
 
 export function SecurityTab() {
+  const [initialLoading, setInitialLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const { toast } = useToast();
+
+  // Simulate initial data loading
+  useEffect(() => {
+    // Add any initial data fetching here
+    const loadSecuritySettings = async () => {
+      try {
+        // Add your data fetching logic here
+        // For now, just simulate a delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      } catch (error) {
+        console.error('Failed to load security settings:', error);
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+
+    loadSecuritySettings();
+  }, []);
+
+  if (initialLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader />
+      </div>
+    );
+  }
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
