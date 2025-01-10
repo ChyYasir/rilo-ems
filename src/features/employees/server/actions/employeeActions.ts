@@ -32,7 +32,7 @@ function convertToEmployee(user: any): Employee {
     joiningDate: user.joiningDate,
     currency: user.currency,
     baseSalary: user.baseSalary,
-    benefit: user.benefits,
+    benefits: user.benefits,
     totalSalary: user.totalSalary,
     reportingManagerId: user.reportingManagerId || "",
     emergencyContact: user.emergencyContact,
@@ -112,7 +112,7 @@ export async function getEmployees(params: QueryParams) {
 
 export async function deleteEmployees(ids: string[]) {
   try {
-    await dbConnect();
+    await connectDB();
     console.log("Deleting employees with IDs:", ids);
 
     // Actually delete the documents from MongoDB

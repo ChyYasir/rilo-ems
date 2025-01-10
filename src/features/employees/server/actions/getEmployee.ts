@@ -21,7 +21,7 @@ function convertToEmployee(user: IUser): Employee {
     joiningDate: joiningDate,
     currency: user.currency,
     baseSalary: user.baseSalary,
-    benefit: user.benefits,
+    benefits: user.benefits,
     totalSalary: user.totalSalary,
     reportingManagerId: user.reportingManagerId || "",
     emergencyContact: user.emergencyContact,

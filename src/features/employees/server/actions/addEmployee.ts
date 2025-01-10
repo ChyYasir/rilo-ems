@@ -19,7 +19,7 @@ function convertToEmployee(user: IUser): Employee {
     joiningDate: user.joiningDate,
     currency: user.currency,
     baseSalary: user.baseSalary,
-    benefit: user.benefits,
+    benefits: user.benefits,
     totalSalary: user.totalSalary,
     reportingManagerId: user.reportingManagerId || "",
     emergencyContact: user.emergencyContact,
@@ -50,15 +50,19 @@ export async function addEmployee(
     const plainPassword = generatePassword(); // Generate a plain password
     const hashedPassword = await bcrypt.hash(plainPassword, 10); // Hash the password
 
+    const { benefits, employmentStatus, baseSalary, ...restEmployeeData } =
+      employeeData;
+
     const userData = {
-      ...employeeData,
-      password: hashedPassword, // Store the hashed password
+      ...restEmployeeData,
+      password: hashedPassword,
       employeeStatus:
-        employeeData.employmentStatus === "Full-Time"
-          ? "Full-Time"
-          : "Part-Time",
+        employmentStatus === "Full-Time" ? "Full-Time" : "Part-Time",
       role: "employee" as const,
       isActive: true,
+      baseSalary: Number(baseSalary) || 0,
+      benefits: Number(benefits) || 0,
+      totalSalary: (Number(baseSalary) || 0) + (Number(benefits) || 0),
     };
 
     const newUser = new User(userData);

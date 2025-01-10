@@ -29,7 +29,7 @@ export function AddEmployeeModal({
   const [password, setPassword] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const handleSubmit = async (data: EmployeeFormData) => {
+  const handleSuccess = async (data: EmployeeFormData) => {
     try {
       const result = await addEmployee(data);
       if (result.success && result.data && result.password) {
@@ -109,13 +109,12 @@ export function AddEmployeeModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[500px] w-[95vw] max-h-[80vh] p-0">
-        <DialogHeader className="px-4 py-2 border-b bg-white sticky top-0 z-10">
-          <DialogTitle>Add Employee</DialogTitle>
+      <DialogContent className="max-w-[900px] w-[95vw]">
+        <DialogHeader className="px-4 py-2 border-b">
+          <DialogTitle>Add New Employee</DialogTitle>
         </DialogHeader>
-        <div className="overflow-y-auto px-4 py-4">
-          <AddEmployeeForm onSubmit={handleSubmit} onCancel={handleClose} />
-        </div>
+
+        <AddEmployeeForm onSubmit={handleSuccess} onCancel={handleClose} />
       </DialogContent>
     </Dialog>
   );

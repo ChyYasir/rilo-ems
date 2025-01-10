@@ -2,7 +2,7 @@
 
 import connectDB from "@/lib/db";
 import User, { IUser } from "@/models/modelUser";
-import { Employee } from "../../types/employee";
+import { Employee, EmploymentStatus } from "../../types/employee";
 
 function convertToEmployee(user: IUser): Employee {
   return {
@@ -13,11 +13,11 @@ function convertToEmployee(user: IUser): Employee {
     department: user.department || "",
     team: user.team || "",
     jobTitle: user.jobTitle,
-    employmentStatus: user.employeeStatus,
+    employmentStatus: user.employeeStatus as EmploymentStatus,
     joiningDate: user.joiningDate,
     currency: user.currency,
     baseSalary: user.baseSalary,
-    benefit: user.benefits,
+    benefits: user.benefits,
     totalSalary: user.totalSalary,
     reportingManagerId: user.reportingManagerId || "",
     emergencyContact: user.emergencyContact,
@@ -55,13 +55,13 @@ export async function updateEmployee(
       department: data.department,
       team: data.team,
       jobTitle: data.jobTitle,
-      employeeStatus:
-        data.employmentStatus === "Full Time" ? "Full-Time" : "Part-Time",
+      employeeStatus: data.employmentStatus,
       joiningDate: new Date(data.joiningDate),
       currency: data.currency,
-      baseSalary: data.baseSalary,
-      benefits: data.benefits,
-      totalSalary: data.totalSalary,
+      baseSalary: Number(data.baseSalary) || 0,
+      benefits: Number(data.benefits) || 0,
+      totalSalary:
+        (Number(data.baseSalary) || 0) + (Number(data.benefits) || 0),
       reportingManagerId: data.reportingManagerId,
     };
 

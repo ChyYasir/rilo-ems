@@ -122,44 +122,6 @@ export default function EmployeesPage() {
   return (
     <div className="container mx-auto py-6">
       <h1 className="mb-6 text-2xl font-bold">Employees</h1>
-      <div className="mb-4 flex gap-4">
-        <input
-          type="text"
-          placeholder="Search employees..."
-          className="rounded-md border px-4 py-2"
-          value={searchQuery}
-          onChange={(e) => {
-            setSearchQuery(e.target.value);
-            setCurrentPage(1);
-          }}
-        />
-        <select
-          className="rounded-md border px-4 py-2"
-          value={selectedDepartment}
-          onChange={(e) => {
-            setSelectedDepartment(e.target.value);
-            setCurrentPage(1);
-          }}
-        >
-          <option value="">All Departments</option>
-          <option value="Engineering">Engineering</option>
-          <option value="HR">HR</option>
-          <option value="Finance">Finance</option>
-          <option value="Marketing">Marketing</option>
-        </select>
-        <select
-          className="rounded-md border px-4 py-2"
-          value={selectedStatus}
-          onChange={(e) => {
-            setSelectedStatus(e.target.value);
-            setCurrentPage(1);
-          }}
-        >
-          <option value="">All Statuses</option>
-          <option value="Full Time">Full Time</option>
-          <option value="Part Time">Part Time</option>
-        </select>
-      </div>
 
       <EmployeesTable
         employees={employees}
