@@ -32,6 +32,8 @@ import {
   EmployeeStatus
 } from "../types/profile";
 import { Loader } from "@/components/ui/loader";
+import { toast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 
 interface UserFormData extends ProfileFormData {
   _id: string;
@@ -48,6 +50,7 @@ export function ProfileTab() {
   const [operationLoading, setOperationLoading] = useState(false);
   const [userData, setUserData] = useState<UserFormData | null>(null);
   const [editMode, setEditMode] = useState<"personal" | "employee" | "payment" | null>(null);
+  const { toast } = useToast();
 
   const fetchUserData = async () => {
     try {
@@ -165,11 +168,26 @@ export function ProfileTab() {
       if (response?.success && response.data) {
         await fetchUserData();
         setEditMode(null);
+        toast({
+          title: "Success",
+          description: `${type.charAt(0).toUpperCase() + type.slice(1)} information updated successfully.`,
+          variant: "default",
+        });
       } else {
         console.error('Failed to update user data:', response);
+        toast({
+          title: "Error",
+          description: `Failed to update ${type} information. Please try again.`,
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error(`Failed to update information:`, error);
+      toast({
+        title: "Error",
+        description: `An unexpected error occurred while updating ${type} information.`,
+        variant: "destructive",
+      });
     } finally {
       setOperationLoading(false);
     }
