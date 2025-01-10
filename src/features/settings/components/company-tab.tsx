@@ -110,7 +110,8 @@ function DeleteConfirmationDialog({
 
 export function CompanyTab() {
   const { data: session } = useSession();
-  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [operationLoading, setOperationLoading] = useState(false);
   const [companyData, setCompanyData] = useState<CompanyInfo | null>(null);
   const [departments, setDepartments] = useState<SerializedDepartment[]>([]);
   const [teams, setTeams] = useState<SerializedTeam[]>([]);
@@ -132,6 +133,37 @@ export function CompanyTab() {
   const { toast } = useToast();
 
   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setInitialLoading(true);
+        const [companyResponse, departmentsResponse, teamsResponse] = await Promise.all([
+          getCompanyInfo(),
+          getDepartments(),
+          getTeams(),
+        ]);
+
+        if (companyResponse.success && companyResponse.data) {
+          const companyDataWithEmail = {
+            ...companyResponse.data,
+            email: 'it@rilogroup.com'
+          };
+          setCompanyData(companyDataWithEmail);
+        }
+        if (departmentsResponse.success && departmentsResponse.data) {
+          console.log('Departments data:', departmentsResponse.data);
+          setDepartments(departmentsResponse.data);
+        }
+        if (teamsResponse.success && teamsResponse.data) {
+          console.log('Teams data:', teamsResponse.data);
+          setTeams(teamsResponse.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch data:", error);
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+
     fetchData();
   }, []);
 
@@ -140,37 +172,9 @@ export function CompanyTab() {
     console.log('User role:', session?.user?.role);
   }, [session]);
 
-  const fetchData = async () => {
-    try {
-      const [companyResponse, departmentsResponse, teamsResponse] = await Promise.all([
-        getCompanyInfo(),
-        getDepartments(),
-        getTeams(),
-      ]);
-
-      if (companyResponse.success && companyResponse.data) {
-        const companyDataWithEmail = {
-          ...companyResponse.data,
-          email: 'it@rilogroup.com'
-        };
-        setCompanyData(companyDataWithEmail);
-      }
-      if (departmentsResponse.success && departmentsResponse.data) {
-        console.log('Departments data:', departmentsResponse.data);
-        setDepartments(departmentsResponse.data);
-      }
-      if (teamsResponse.success && teamsResponse.data) {
-        console.log('Teams data:', teamsResponse.data);
-        setTeams(teamsResponse.data);
-      }
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-    }
-  };
-
   const handleCompanyEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setOperationLoading(true);
     try {
       if (!companyData) {
         throw new Error("Company data is required");
@@ -214,13 +218,13 @@ export function CompanyTab() {
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      setOperationLoading(false);
     }
   };
 
   const handleAddDepartment = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setOperationLoading(true);
     try {
       const formData = new FormData(e.target as HTMLFormElement);
       const name = formData.get('name') as string;
@@ -248,13 +252,13 @@ export function CompanyTab() {
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      setOperationLoading(false);
     }
   };
 
   const handleAddTeam = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setOperationLoading(true);
     try {
       const formData = new FormData(e.target as HTMLFormElement);
       const name = formData.get('name') as string;
@@ -287,13 +291,13 @@ export function CompanyTab() {
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      setOperationLoading(false);
     }
   };
 
   const handleUpdateDepartment = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setOperationLoading(true);
     try {
       const response = await updateDepartment((selectedItem as SerializedDepartment)._id, selectedItem as SerializedDepartment);
       if (response.success) {
@@ -318,13 +322,13 @@ export function CompanyTab() {
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      setOperationLoading(false);
     }
   };
 
   const handleUpdateTeam = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setOperationLoading(true);
     try {
       const response = await updateTeam((selectedItem as SerializedTeam)._id, selectedItem as SerializedTeam);
       if (response.success) {
@@ -349,7 +353,7 @@ export function CompanyTab() {
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      setOperationLoading(false);
     }
   };
 
@@ -372,7 +376,7 @@ export function CompanyTab() {
   };
 
   const handleConfirmDelete = async () => {
-    setLoading(true);
+    setOperationLoading(true);
     try {
       const response = deleteDialog.itemType === "department"
         ? await deleteDepartment(deleteDialog.itemId)
@@ -400,13 +404,13 @@ export function CompanyTab() {
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      setOperationLoading(false);
     }
   };
 
   const isAdminOrHR = session?.user?.role?.toUpperCase() === "ADMIN" || session?.user?.role?.toUpperCase() === "HR";
 
-  if (!companyData) {
+  if (initialLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader />
@@ -602,8 +606,8 @@ export function CompanyTab() {
               <Button type="button" variant="outline" onClick={() => setShowCompanyEditDialog(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? "Saving..." : "Save Changes"}
+              <Button type="submit" disabled={operationLoading}>
+                {operationLoading ? "Saving..." : "Save Changes"}
               </Button>
             </div>
           </form>
@@ -763,8 +767,8 @@ export function CompanyTab() {
                 <Button type="button" variant="outline" onClick={() => setShowAddDialog(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Adding..." : "Add Department"}
+                <Button type="submit" disabled={operationLoading}>
+                  {operationLoading ? "Adding..." : "Add Department"}
                 </Button>
               </div>
             </form>
@@ -801,8 +805,8 @@ export function CompanyTab() {
                 <Button type="button" variant="outline" onClick={() => setShowAddDialog(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Adding..." : "Add Team"}
+                <Button type="submit" disabled={operationLoading}>
+                  {operationLoading ? "Adding..." : "Add Team"}
                 </Button>
               </div>
             </form>
@@ -846,8 +850,8 @@ export function CompanyTab() {
                 }}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Saving..." : "Save Changes"}
+                <Button type="submit" disabled={operationLoading}>
+                  {operationLoading ? "Saving..." : "Save Changes"}
                 </Button>
               </div>
             </form>
@@ -896,8 +900,8 @@ export function CompanyTab() {
                 }}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Saving..." : "Save Changes"}
+                <Button type="submit" disabled={operationLoading}>
+                  {operationLoading ? "Saving..." : "Save Changes"}
                 </Button>
               </div>
             </form>
@@ -912,8 +916,6 @@ export function CompanyTab() {
         itemType={deleteDialog.itemType}
         itemName={deleteDialog.itemName}
       />
-
-      {loading && <Loader />}
     </div>
   );
 } 

@@ -44,13 +44,15 @@ interface UserFormData extends ProfileFormData {
 
 export function ProfileTab() {
   const { data: session } = useSession();
-  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [operationLoading, setOperationLoading] = useState(false);
   const [userData, setUserData] = useState<UserFormData | null>(null);
   const [editMode, setEditMode] = useState<"personal" | "employee" | "payment" | null>(null);
 
   useEffect(() => {
     const fetchUserData = async () => {
       try {
+        setInitialLoading(true);
         const response = await getUserProfile();
         console.log('User Profile Response:', response);
 
@@ -123,6 +125,8 @@ export function ProfileTab() {
         }
       } catch (error) {
         console.error("Failed to fetch user data:", error);
+      } finally {
+        setInitialLoading(false);
       }
     };
 
@@ -144,7 +148,7 @@ export function ProfileTab() {
     type: "personal" | "employee" | "payment",
     data: PersonalInfoFormData | EmployeeInfoFormData | PaymentInfoFormData
   ) => {
-    setLoading(true);
+    setOperationLoading(true);
     try {
       let response;
       switch (type) {
@@ -187,11 +191,12 @@ export function ProfileTab() {
       }
     } catch (error) {
       console.error(`Failed to update ${type} information:`, error);
+    } finally {
+      setOperationLoading(false);
     }
-    setLoading(false);
   };
 
-  if (!userData) {
+  if (initialLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader />
@@ -442,8 +447,8 @@ export function ProfileTab() {
                 <Button type="button" variant="outline" onClick={() => setEditMode(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Saving..." : "Save Changes"}
+                <Button type="submit" disabled={operationLoading}>
+                  {operationLoading ? "Saving..." : "Save Changes"}
                 </Button>
               </div>
             </form>
@@ -529,8 +534,8 @@ export function ProfileTab() {
                 <Button type="button" variant="outline" onClick={() => setEditMode(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Saving..." : "Save Changes"}
+                <Button type="submit" disabled={operationLoading}>
+                  {operationLoading ? "Saving..." : "Save Changes"}
                 </Button>
               </div>
             </form>
@@ -596,16 +601,14 @@ export function ProfileTab() {
                 <Button type="button" variant="outline" onClick={() => setEditMode(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Saving..." : "Save Changes"}
+                <Button type="submit" disabled={operationLoading}>
+                  {operationLoading ? "Saving..." : "Save Changes"}
                 </Button>
               </div>
             </form>
           )}
         </DialogContent>
       </Dialog>
-
-      {loading && <Loader />}
     </div>
   );
 } 

@@ -193,7 +193,6 @@ export function SmtpTab() {
     }
   };
 
-  // Show loading state while checking permissions and loading initial data
   if (initialLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -212,112 +211,109 @@ export function SmtpTab() {
   }
 
   return (
-    <>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* SMTP Server Settings */}
-        <div className="grid gap-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="host">SMTP Host <span className="text-red-500">*</span></Label>
-              <Input
-                id="host"
-                placeholder="e.g., smtp.gmail.com"
-                value={formData.host}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="port">SMTP Port <span className="text-red-500">*</span></Label>
-              <Input
-                id="port"
-                type="number"
-                placeholder="e.g., 587"
-                value={formData.port}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="username">Username <span className="text-red-500">*</span></Label>
-              <Input
-                id="username"
-                placeholder="Enter SMTP username"
-                value={formData.username}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password <span className="text-red-500">*</span></Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter SMTP password"
-                value={formData.password}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-          </div>
-
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* SMTP Server Settings */}
+      <div className="grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="fromEmail">From Email <span className="text-red-500">*</span></Label>
+            <Label htmlFor="host">SMTP Host <span className="text-red-500">*</span></Label>
             <Input
-              id="fromEmail"
-              type="email"
-              placeholder="noreply@yourcompany.com"
-              value={formData.fromEmail}
+              id="host"
+              placeholder="e.g., smtp.gmail.com"
+              value={formData.host}
               onChange={handleInputChange}
               required
             />
           </div>
-
           <div className="space-y-2">
-            <Label htmlFor="fromName">From Name <span className="text-red-500">*</span></Label>
+            <Label htmlFor="port">SMTP Port <span className="text-red-500">*</span></Label>
             <Input
-              id="fromName"
-              placeholder="Your Company Name"
-              value={formData.fromName}
+              id="port"
+              type="number"
+              placeholder="e.g., 587"
+              value={formData.port}
               onChange={handleInputChange}
               required
             />
           </div>
+        </div>
 
-          {/* SSL/TLS Settings */}
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label>SSL/TLS Encryption</Label>
-              <p className="text-sm text-muted-foreground">
-                Enable secure email transmission
-              </p>
-            </div>
-            <Switch
-              checked={sslEnabled}
-              onCheckedChange={setSslEnabled}
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="username">Username <span className="text-red-500">*</span></Label>
+            <Input
+              id="username"
+              placeholder="Enter SMTP username"
+              value={formData.username}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">Password <span className="text-red-500">*</span></Label>
+            <Input
+              id="password"
+              type="password"
+              placeholder="Enter SMTP password"
+              value={formData.password}
+              onChange={handleInputChange}
+              required
             />
           </div>
         </div>
 
-        {/* Test Connection and Save Buttons */}
-        <div className="flex justify-end gap-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleTestConnection}
-            disabled={testLoading}
-          >
-            {testLoading ? "Testing..." : "Test Connection"}
-          </Button>
-          <Button type="submit" disabled={loading}>
-            {loading ? "Saving..." : "Save Changes"}
-          </Button>
+        <div className="space-y-2">
+          <Label htmlFor="fromEmail">From Email <span className="text-red-500">*</span></Label>
+          <Input
+            id="fromEmail"
+            type="email"
+            placeholder="noreply@yourcompany.com"
+            value={formData.fromEmail}
+            onChange={handleInputChange}
+            required
+          />
         </div>
-      </form>
-      {(loading || testLoading) && <Loader />}
-    </>
+
+        <div className="space-y-2">
+          <Label htmlFor="fromName">From Name <span className="text-red-500">*</span></Label>
+          <Input
+            id="fromName"
+            placeholder="Your Company Name"
+            value={formData.fromName}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        {/* SSL/TLS Settings */}
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5">
+            <Label>SSL/TLS Encryption</Label>
+            <p className="text-sm text-muted-foreground">
+              Enable secure email transmission
+            </p>
+          </div>
+          <Switch
+            checked={sslEnabled}
+            onCheckedChange={setSslEnabled}
+          />
+        </div>
+      </div>
+
+      {/* Test Connection and Save Buttons */}
+      <div className="flex justify-end gap-4">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleTestConnection}
+          disabled={testLoading}
+        >
+          {testLoading ? "Testing..." : "Test Connection"}
+        </Button>
+        <Button type="submit" disabled={loading}>
+          {loading ? "Saving..." : "Save Changes"}
+        </Button>
+      </div>
+    </form>
   );
 } 
