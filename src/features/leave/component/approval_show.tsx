@@ -4,16 +4,28 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import "../styles/approval.css";
+import { Leave } from "../types/leave";
 
-export default function ApprovalShow() {
+interface ApprovalShowProps {
+  leaveData: {
+    reason?: string;
+    message?: string;
+    checkedOn?: Date;
+    status: string;
+  };
+}
+
+export default function ApprovalShow({ leaveData }: ApprovalShowProps) {
   const router = useRouter();
 
   const handleClose = () => {
     router.back();
   };
+
+  if (leaveData.status !== "Approved") {
+    return null;
+  }
 
   return (
     <Card className="w-full max-w-4xl mx-auto">
@@ -27,14 +39,18 @@ export default function ApprovalShow() {
           <Textarea
             readOnly
             className="min-h-[100px] bg-gray-200 text-black resize-none"
-            value="Request message content here..."
+            value={leaveData.reason || "No message provided"}
           />
         </div>
 
         {/* Approved On Section */}
         <div>
           <Label className="font-semibold">Approved On</Label>
-          <div className="mt-2 text-gray-700">2025-01-01</div>
+          <div className="mt-2 text-gray-700">
+            {leaveData.checkedOn
+              ? new Date(leaveData.checkedOn).toLocaleDateString()
+              : "N/A"}
+          </div>
         </div>
 
         {/* Approval Message Section */}
@@ -43,15 +59,13 @@ export default function ApprovalShow() {
           <Textarea
             readOnly
             className="min-h-[100px] bg-gray-200 text-black resize-none"
-            value="Approval message content here..."
+            value={leaveData.message || "No approval message provided"}
           />
         </div>
 
         {/* Close Button */}
         <div className="flex justify-end">
-          <button onClick={handleClose} className="approval-button">
-            Close
-          </button>
+          <Button onClick={handleClose}>Close</Button>
         </div>
       </CardContent>
     </Card>

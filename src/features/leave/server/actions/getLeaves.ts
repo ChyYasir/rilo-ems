@@ -16,14 +16,12 @@ export async function fetchEmployeeLeaves(
       try {
         await connectDB();
 
-        if (!mongoose.Types.ObjectId.isValid(employeeId)) {
-          console.error("Invalid employee ID:", employeeId);
-          return { success: false, error: "Invalid employee ID" };
-        }
-
         const skip = (page - 1) * limit;
 
-        const leaves = await Leave.find({ employeeId })
+        // Convert employeeId to ObjectId
+        const objectId = new mongoose.Types.ObjectId(employeeId);
+
+        const leaves = await Leave.find({ employeeId: objectId })
           .populate({
             path: "employeeId",
             model: User,
@@ -35,7 +33,7 @@ export async function fetchEmployeeLeaves(
           .skip(skip)
           .limit(limit);
 
-        const total = await Leave.countDocuments({ employeeId });
+        const total = await Leave.countDocuments({ employeeId: objectId });
 
         return {
           success: true,

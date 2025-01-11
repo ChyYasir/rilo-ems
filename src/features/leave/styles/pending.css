@@ -1,0 +1,15 @@
+.custom-button {
+  background-color: transparent;
+  border: 2px solid #000;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  color: #000;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.custom-button:hover,
+.custom-button.active {
+  background-color: #000;
+  color: #fff;
+}
