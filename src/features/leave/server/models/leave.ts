@@ -5,7 +5,7 @@ import mongoose, { Schema, model } from "mongoose";
 const leaveSchema = new Schema(
   {
     employeeId: {
-      type: Schema.Types.ObjectId,
+      type: String,
       ref: "users",
       required: true,
     },

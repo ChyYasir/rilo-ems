@@ -11,6 +11,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { updateLeaveStatus } from "../server/actions/updateLeave";
 import { useToast } from "@/hooks/use-toast";
 import { Toaster } from "@/components/ui/toaster";
+import "../styles/pending.css";
 
 export default function Pending() {
   const { toast } = useToast();
@@ -46,7 +47,7 @@ export default function Pending() {
 
       if (response.success) {
         toast({
-          variant: "success",
+          variant: "default",
           description: `Leave request ${status.toLowerCase()} successfully.`,
         });
         router.push("/dashboard/leave/approve");
@@ -70,7 +71,7 @@ export default function Pending() {
   };
 
   const handleBack = () => {
-    router.back();
+    router.push("/dashboard/leave/approve");
   };
 
   return (
@@ -125,14 +126,13 @@ export default function Pending() {
               )}
             </div>
 
-            {/* Action Buttons */}
+            {/* Action Buttons - All in one line */}
             <div className="flex justify-end space-x-4 mt-6">
               <Button
+                type="button"
                 className={cn(
-                  "border-2 border-black font-semibold transition-colors",
-                  activeButton === "back"
-                    ? "bg-black text-white"
-                    : "bg-white text-black"
+                  "custom-button",
+                  activeButton === "back" && "active"
                 )}
                 onClick={() => {
                   setActiveButton("back");
@@ -145,10 +145,8 @@ export default function Pending() {
               <Button
                 type="button"
                 className={cn(
-                  "border-2 border-black font-semibold transition-colors",
-                  activeButton === "approve"
-                    ? "bg-black text-white"
-                    : "bg-white text-black"
+                  "custom-button",
+                  activeButton === "approve" && "active"
                 )}
                 onClick={async () => {
                   setActiveButton("approve");
@@ -161,10 +159,8 @@ export default function Pending() {
               <Button
                 type="button"
                 className={cn(
-                  "border-2 border-black font-semibold transition-colors",
-                  activeButton === "reject"
-                    ? "bg-black text-white"
-                    : "bg-white text-black"
+                  "custom-button",
+                  activeButton === "reject" && "active"
                 )}
                 onClick={async () => {
                   setActiveButton("reject");

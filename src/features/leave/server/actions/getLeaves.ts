@@ -15,14 +15,9 @@ export async function fetchEmployeeLeaves(
     async () => {
       try {
         await connectDB();
-
-        if (!mongoose.Types.ObjectId.isValid(employeeId)) {
-          console.error("Invalid employee ID:", employeeId);
-          return { success: false, error: "Invalid employee ID" };
-        }
-
         const skip = (page - 1) * limit;
 
+        // Use employeeId directly as string
         const leaves = await Leave.find({ employeeId })
           .populate({
             path: "employeeId",
