@@ -19,16 +19,13 @@ export async function createLeave(data: {
   try {
     await connectDB();
 
-    // Create leave with the string value of reportingManagerId
+    // Create leave with the string employeeId directly
     const leave = await Leave.create({
       ...data,
-      employeeId: data.employeeId,
-      submittedTo: data.submittedTo,
       status: "Pending",
     });
 
     const plainLeave = JSON.parse(JSON.stringify(leave));
-
     revalidatePath("/dashboard/leave");
     return { success: true, data: plainLeave };
   } catch (error) {

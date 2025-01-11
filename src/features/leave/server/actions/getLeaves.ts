@@ -15,13 +15,10 @@ export async function fetchEmployeeLeaves(
     async () => {
       try {
         await connectDB();
-
         const skip = (page - 1) * limit;
 
-        // Convert employeeId to ObjectId
-        const objectId = new mongoose.Types.ObjectId(employeeId);
-
-        const leaves = await Leave.find({ employeeId: objectId })
+        // Use employeeId directly as string
+        const leaves = await Leave.find({ employeeId })
           .populate({
             path: "employeeId",
             model: User,
@@ -33,7 +30,7 @@ export async function fetchEmployeeLeaves(
           .skip(skip)
           .limit(limit);
 
-        const total = await Leave.countDocuments({ employeeId: objectId });
+        const total = await Leave.countDocuments({ employeeId });
 
         return {
           success: true,
