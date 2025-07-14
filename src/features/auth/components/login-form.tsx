@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 export function LoginForm() {
   const { toast } = useToast();
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -18,37 +20,34 @@ export function LoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
+      const result = await signIn("credentials", {
+        email: formData.email,
+        password: formData.password,
+        redirect: false,
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Login failed");
+      if (result?.error) {
+        throw new Error(result.error);
       }
 
-      // Store token in both cookie and localStorage
-      document.cookie = `token=${data.data.token}; path=/`;
-      localStorage.setItem("token", data.data.token);
-
       toast({
+        variant: "success",
         title: "Success",
         description: "Logged in successfully",
+        duration: 3000,
       });
-
-      router.push("/dashboard");
+      router.replace("/dashboard");
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: (error as Error).message,
+        description: error instanceof Error ? error.message : "Login failed",
+        duration: 3000,
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -83,7 +82,7 @@ export function LoginForm() {
               }
             />
           </div>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" disabled={isLoading}>
             Login
           </Button>
         </form>

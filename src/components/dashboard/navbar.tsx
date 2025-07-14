@@ -10,14 +10,17 @@ import {
 import { Settings, ChevronDown, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { signOut } from "next-auth/react";
 
 export function Navbar({ user }: { user: { name: string; image?: string } }) {
   const router = useRouter();
 
   const handleLogout = () => {
-    document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT";
-    localStorage.removeItem("token");
-    router.push("/login");
+    signOut({ callbackUrl: "/login" });
+  };
+
+  const handleSettingsClick = () => {
+    router.push("/dashboard/settings");
   };
 
   return (
@@ -27,7 +30,12 @@ export function Navbar({ user }: { user: { name: string; image?: string } }) {
           <span className="text-xl font-bold">LOGO</span>
         </div>
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleSettingsClick}
+            title="Settings"
+          >
             <Settings className="h-5 w-5" />
           </Button>
           <DropdownMenu>

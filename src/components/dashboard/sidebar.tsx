@@ -36,8 +36,8 @@ const routes = {
       title: "Attendance",
       icon: Clock,
       children: [
-        { title: "My Attendance", href: "/dashboard/attendance/my" },
-        { title: "Today's Attendance", href: "/dashboard/attendance/today" },
+        { title: "My Attendance", href: "/dashboard/attendance/myAttendance" },
+        { title: "Todays Attendance", href: "/dashboard/attendance/todaysAttendance" },
       ],
     },
     {
@@ -65,8 +65,11 @@ const routes = {
     },
     {
       title: "Payroll",
-      href: "/dashboard/payroll",
       icon: CreditCard,
+      children: [
+        { title: "My Payroll", href: "/dashboard/payroll/mypayroll" },
+        { title: "Employee Payroll", href: "/dashboard/payroll/employeepayroll" },
+      ]
     },
   ],
   employee: [
@@ -79,15 +82,19 @@ const routes = {
       title: "Attendance",
       icon: Clock,
       children: [
-        { title: "Request Attendance", href: "/dashboard/attendance/request" },
-        { title: "History", href: "/dashboard/attendance/history" },
+        { title: "My Attendance", href: "/dashboard/attendance/myAttendance" },
       ],
+    },
+    {
+      title: "Calendar",
+      href: "/dashboard/calendar",
+      icon: Calendar,
     },
     {
       title: "Leave",
       icon: FileText,
       children: [
-        { title: "Request Leave", href: "/dashboard/leave/request" },
+        { title: "Request Leave", href: "/dashboard/leave/create" },
         { title: "History", href: "/dashboard/leave/history" },
       ],
     },
@@ -101,8 +108,11 @@ const routes = {
     },
     {
       title: "Payroll",
-      href: "/dashboard/payroll",
       icon: CreditCard,
+      children: [
+        { title: "My Payroll", href: "/dashboard/payroll/mypayroll" },
+        { title: "Employee Payroll", href: "/dashboard/payroll/employeepayroll" },
+      ]
     },
   ],
 };
@@ -116,13 +126,13 @@ export function Sidebar({ role }: { role: "hr" | "employee" }) {
       prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title]
     );
   };
-
+  console.log({ role });
   const currentRoutes = routes[role];
 
   return (
     <div className="w-64 fixed left-0 top-16 bottom-0 border-r bg-background overflow-y-auto">
       <nav className="space-y-2 p-4">
-        {currentRoutes.map((route) => {
+        {currentRoutes?.map((route) => {
           if (route.children) {
             return (
               <Collapsible

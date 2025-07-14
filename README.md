@@ -98,7 +98,7 @@ features/[feature-name]/
    - Use the shadcn/ui CLI to generate new components:
 
 ```bash
-npx shadcn-ui@latest add [component-name]
+npx shadcn@latest add [component-name]
 ```
 
 3. API Development:
@@ -157,3 +157,114 @@ npx shadcn-ui@latest add [component-name]
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details
+
+## Git Collaboration Guide
+
+### Initial Setup
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/ChyYasir/EmployeeMS.git
+cd EmployeeMS
+```
+
+2. Switch to the dev branch:
+
+```bash
+git checkout dev
+```
+
+### Branch Structure
+
+```
+main (production)
+└── dev (development)
+    ├── feature/auth
+    ├── feature/dashboard
+    ├── feature/employees
+    └── bugfix/issue-123
+```
+
+### Development Workflow
+
+1. **Create a New Feature Branch**
+
+   ```bash
+   # Update dev branch
+   git checkout dev
+   git pull origin dev
+
+   # Create and switch to new feature branch
+   git checkout -b feature/your-feature-name
+   ```
+
+2. **Work on Your Feature**
+
+   ```bash
+   # Make changes to files
+
+   # Stage changes
+   git add .
+
+   # Commit changes with meaningful message
+   git commit -m "feat: add employee registration form"
+   ```
+
+3. **Keep Your Branch Updated**
+
+   ```bash
+   # Switch to dev
+   git checkout dev
+   git pull origin dev
+
+   # Switch back to your feature branch
+   git checkout feature/your-feature-name
+   git merge dev
+   ```
+
+4. **Push Your Changes**
+
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+
+5. **Create Pull Request**
+   - Go to GitHub repository
+   - Click "New Pull Request"
+   - Base: `dev` ← Compare: `feature/your-feature-name`
+   - Add description and request review
+
+### Branch Naming Convention
+
+- Features: `feature/feature-name`
+- Bugs: `bugfix/issue-description`
+- Hotfix: `hotfix/critical-issue`
+
+### Commit Message Format
+
+```
+type: subject
+
+[optional body]
+
+[optional footer]
+```
+
+Types:
+
+- `feat`: New feature
+- `fix`: Bug fix
+- `docs`: Documentation changes
+- `style`: Code style changes (formatting, etc)
+- `refactor`: Code refactoring
+- `test`: Adding tests
+- `chore`: Maintenance tasks
+
+Examples:
+
+```bash
+git commit -m "feat: add employee registration form"
+git commit -m "fix: resolve login validation issue"
+git commit -m "docs: update README with API documentation"
+```
