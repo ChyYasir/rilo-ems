@@ -1,3 +1,5 @@
+
+
 # Employee Management System
 
 A modern employee management system built with Next.js 14, featuring role-based access control, attendance tracking, leave management, and payroll processing.
@@ -41,6 +43,7 @@ yarn install
 ```bash
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
+NEXTAUTH_SECRET=your_nextauth_secret
 ```
 
 4. Run the development server:
